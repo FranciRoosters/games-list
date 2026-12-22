@@ -31,18 +31,23 @@ section[hidden]{display:none}.in{max-width:760px;margin:0 auto;padding:0 20px}
 </head>
 <body>
 <main id="main">
+<button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M10.2 4.9L10.5 2.5L13.5 2.5L13.8 4.9L15.7 5.7L17.6 4.2L19.8 6.4L18.3 8.3L19.1 10.2L21.5 10.5L21.5 13.5L19.1 13.8L18.3 15.7L19.8 17.6L17.6 19.8L15.7 18.3L13.8 19.1L13.5 21.5L10.5 21.5L10.2 19.1L8.3 18.3L6.4 19.8L4.2 17.6L5.7 15.7L4.9 13.8L2.5 13.5L2.5 10.5L4.9 10.2L5.7 8.3L4.2 6.4L6.4 4.2L8.3 5.7Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
 
 <style>
+#gear{position:absolute;z-index:3;right:20px;top:calc(env(safe-area-inset-top,0px) + 22px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pane);box-shadow:var(--edge)}#gear svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;padding:10px 0;text-align:left;border-bottom:1px solid #ffffff24}.opt:last-child{border:0}.opt b{display:block;font-weight:600;line-height:1.3}.opt small{display:block;font-size:14px;line-height:1.35;color:var(--soft);margin-top:2px}
+.opt i{flex:none;position:relative;width:52px;height:31px;border-radius:16px;background:#020b1f99;box-shadow:inset 0 0 0 1px #ffffff59;transition:background .2s}.opt i::before{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.opt[aria-checked=true] i{background:#e59a5c}.opt[aria-checked=true] i::before{transform:translateX(21px)}.opt .tick{flex:none;padding:0 18px;display:grid;place-items:center}
 #hero{display:block;width:100%;text-align:left;position:relative;overflow:hidden;padding:0}
 #hero:focus-visible{outline-offset:-6px}
-#hero .in{position:relative;padding:12px 20px 8px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:start}
-#hero h1{font-size:32px;line-height:1;overflow-wrap:break-word;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-#hero h1.long{font-size:25px;line-height:1.08}
+#hero .in{position:relative;padding:16px 20px 8px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:start}
+#hero h1{font-size:35px;line-height:1;overflow-wrap:break-word;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+#hero h1.long{font-size:27px;line-height:1.08}
 #hero .n{display:flex;align-items:baseline;gap:7px;margin-top:14px;height:28px}
 #hero b{font-size:28px;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--peach)}#hero .long~.n b{font-size:23px}
 #hero .n i{font-style:normal;font-size:18px;font-weight:600}
-#hero p{font-size:16px;font-weight:500;margin-top:7px;color:var(--soft)}
-#cups{overflow:visible;width:116px;height:auto;margin-top:3px;filter:drop-shadow(0 8px 12px #020817b3)}
+#hero p{font-size:18px;line-height:1.25;font-weight:600;text-wrap:balance;margin-top:9px;color:var(--soft)}
+#cups{overflow:visible;width:116px;height:auto;margin-top:-5px;filter:drop-shadow(0 8px 12px #020817b3)}
 .head{padding:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .big:active,#chips button:active{transform:scale(.95)}
 #key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:14px 0 0;font-size:14px}
@@ -106,7 +111,7 @@ nav button[aria-current=page]{color:var(--peach)}
 #bub{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:30px;transform:translateX(calc(var(--p,0)*100%)) scale(var(--sx,1),var(--sy,1));transition:transform .5s cubic-bezier(.25,1.45,.45,1);
 background:linear-gradient(165deg,#ffffff5c,#ffffff1a 45%,#ffffff38);box-shadow:inset 0 1.5px 1px #ffffffb3,inset 0 -1.5px 1px #ffffff59,inset 0 0 12px #ffffff26,0 4px 12px #020c224d}
 nav.drag #bub{--sx:1.14;--sy:1.2;transition:transform .12s ease-out}
-dialog{border:0;margin:auto auto calc(0px - var(--gap,0px));width:100%;max-width:640px;max-height:90%;border-radius:38px 38px 0 0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain;
+dialog{border:0;margin:auto auto 0;width:100%;max-width:640px;max-height:90%;border-radius:38px 38px 0 0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain;
 background:linear-gradient(165deg,#ffffff30,#ffffff08 38%,#ffffff12);background-color:#07183b99;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 0 16px #ffffff14,0 -10px 50px #020817b3}
 dialog[open]{animation:up .42s cubic-bezier(.25,1.2,.4,1)}@keyframes up{from{transform:translateY(100%)}}
 dialog::backdrop{background:#04122b4d}
@@ -115,7 +120,7 @@ dialog .top{padding:32px 22px 4px;position:relative}
 dialog .top h2{font-size:29px;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px}
 #body{padding:16px 22px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
-.links{display:flex;flex-wrap:wrap;gap:10px}.links a{flex:1 1 30%;min-height:50px;display:grid;place-items:center;text-align:center;border-radius:25px;background:var(--pane);box-shadow:var(--edge);color:#fff;font-weight:650;text-decoration:none;padding:8px 14px}
+.links{display:flex;flex-wrap:wrap;gap:10px}.links a{flex:1 1 40%;min-height:50px;display:grid;place-items:center;text-align:center;border-radius:25px;background:var(--pane);box-shadow:var(--edge);color:#fff;font-weight:650;text-decoration:none;padding:8px 14px}
 .links a.sm{font-size:14px;line-height:1.25;font-weight:600}
 .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:28px;background:#020b1f80;box-shadow:inset 0 1px 3px #020817,inset 0 -1px 0 #ffffff26;touch-action:pan-y;user-select:none;-webkit-user-select:none}.seg button,.tick{min-height:46px;border-radius:24px;font-weight:600}
 .seg button{position:relative;z-index:1;padding:0;white-space:nowrap;font-size:15px}
@@ -150,9 +155,9 @@ const PLAN={bought:'Bought',buy:'Buy',rent:'Rent',wait:'Waiting',open:'Undecided
 const TABS=['next','games','news'];
 const ROUGH=y=>['???',...[y,y+1].flatMap(n=>['Early '+n,'Spring '+n,'Summer '+n,'Fall '+n,''+n]),''+(y+2)];
 const PLANS=['???','Bought','Buy Myself','Rent','Wait for Gameplay','Wait for Price','Wait for Sale','PowerPyx'];
-let lastGone='',toastT=0,B=[],News=[],A={},G=[],H={},tab='next',flt='all',q='',cur=null,ready=false,db=null,local=false;
+let upd=0,SET={},lastGone='',toastT=0,B=[],News=[],A={},G=[],H={},tab='next',flt='all',q='',cur=null,ready=false,db=null,local=false;
 const SITE=/\.github\.io$/.test(location.hostname)?`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/added.json`:'',KEY='games-list-',box={get:k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
-const fit=()=>{const d=document.documentElement,on=navigator.standalone||matchMedia('(display-mode:standalone)').matches,g=on&&matchMedia('(orientation:portrait)').matches?Math.round(screen.height-d.clientHeight):0;const ok=g>=0&&g<=100,p=ok&&on&&matchMedia('(orientation:portrait)').matches;d.style.setProperty('--full',p?screen.height+'px':'100%');d.style.setProperty('--gap',(p?Math.max(0,Math.round(screen.height-d.clientHeight)):0)+'px')};
+const fit=()=>{const d=document.documentElement,on=navigator.standalone||matchMedia('(display-mode:standalone)').matches,g=on&&matchMedia('(orientation:portrait)').matches?Math.round(screen.height-d.clientHeight):0;const ok=g>=0&&g<=100,p=ok&&on&&matchMedia('(orientation:portrait)').matches;d.style.setProperty('--full',p?screen.height+'px':'100%')};
 fit();addEventListener('resize',fit);addEventListener('pageshow',()=>{fit();setTimeout(fit,400)});
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const plan=p=>/^bought/i.test(p)?'bought':/buy/i.test(p)?'buy':/^rent/i.test(p)?'rent':/^(wait|decide)/i.test(p)?'wait':'open';
@@ -172,7 +177,7 @@ const dateText=g=>g.day!=null?say(g.day):g.head;
 const planText=g=>!g.plan||g.plan==='???'?'Undecided':g.plan;
 
 function drawNext(){
-  const soon=G.filter(g=>g.day!=null&&left(g)>=0&&!g.warn),n=soon[0];
+  const soon=G.filter(g=>g.day!=null&&left(g)>=0&&!g.warn),n=(SET.mine&&soon.find(g=>['bought','buy','rent'].includes(g.group)))||soon[0];
   if(n){const l=left(n);$('hn').textContent=l||'Today';$('hu').textContent=l?(l===1?'day to go':'days to go'):'';$('ht').className=n.title.length>22?'long':'';$('ht').textContent=n.title;
     $('hd').textContent=say(n.day);$('hero').dataset.id=n.id}
   else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date in your spreadsheet.';delete $('hero').dataset.id}
@@ -190,7 +195,7 @@ function drawGames(){
   $('list').innerHTML=[...M].map(([h,a])=>`<h3>${esc(h)}</h3><div class="pane">${a.map(row).join('')}</div>`).join('')||'<p class="soft" style="padding-top:20px">No game matches. Try a shorter word or another filter.</p>';
 }
 function drawNews(){
-  const gone=id=>H[id]?.gone,L=News.filter(n=>n&&/^https:\/\//.test(n.url)&&/^\d{4}-\d\d-\d\d$/.test(n.date)&&!gone(n.id)).sort((a,b)=>b.date.localeCompare(a.date)),M=new Map();
+  const gone=id=>H[id]?.gone,L=News.filter(n=>n&&/^https:\/\//.test(n.url)&&/^\d{4}-\d\d-\d\d$/.test(n.date)&&!gone(n.id)&&!(SET.norumor&&n.kind==='Rumor')).sort((a,b)=>b.date.localeCompare(a.date)),M=new Map();
   L.forEach(n=>M.has(n.date)?M.get(n.date).push(n):M.set(n.date,[n]));
   $('nb').textContent=L.length?'About the games on your list':'';
   $('feed').innerHTML=[...M].map(([d,a])=>`<h3>${say(Date.parse(d)/864e5)}</h3><div class="pane">${a.map(n=>`<a class="it" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(G.find(g=>g.id===n.id)?.title||n.game||'')}</b><strong>${esc(n.title)}</strong><span>${esc(n.text)}</span><small>${n.kind==='Rumor'?'Rumor · ':''}${esc(n.source)}</small></a>`).join('')}</div>`).join('')||'<p class="soft" style="padding-top:20px">No news yet.</p>';
@@ -212,7 +217,7 @@ function open(id){
   $('dtop').style.cssText=g?col(g):'--c:var(--peach)';$('dt').textContent=g?.title||s.title;
   const l=g?left(g):null;$('dp').textContent=g?[dateText(g)+(l>0&&!g.warn?` (${l} ${l===1?'day':'days'})`:''),planText(g)].join(' · '):'Added by you';
   const extra=g?.added?'<p class="note">Added in the app. It goes into your spreadsheet at the next daily sync.</p>':'';
-  const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide']].filter(a=>/^https:\/\//.test(a[0]||'')):[];
+  const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide'],...(Array.isArray(g.more)?g.more:[]).map(m=>[m[1],m[0]])].filter(a=>/^https:\/\//.test(a[0]||'')):[];
   const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
   $('body').innerHTML=extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(a=>`<a href="${esc(a[0])}" target="_blank" rel="noopener"${a[1].length>18?' class="sm"':''}>${esc(a[1])}</a>`).join('')}</div>`:'')+(facts?`<p><b>${esc(facts)}</b></p>`:'')+
   `<div class="seg" role="group" aria-label="Progress"><i></i>${[['','Not started'],['playing','Playing'],['done','Finished']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
@@ -265,9 +270,20 @@ async function send(){
 function tell(k){const M={key:'New games are saved on this phone. Connect it once to send them to your spreadsheet.',bad:'GitHub did not accept your key. Connect again with a new one.',net:'Your new games are waiting for a connection.'},m=$('msg');m.dataset.k=k;m.hidden=!k;m.innerHTML=k?esc(M[k])+(k==='net'?'':' <button id="link" class="tick">Connect</button>'):''}
 function linkForm(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Connect to your spreadsheet';$('dp').textContent='Only once on this phone';
   $('body').innerHTML='<label>Your GitHub key<input id="gk" type="password" autocomplete="off" placeholder="github_pat_…"></label><p class="soft" style="font-size:14px">It stays on this phone and is sent only to GitHub.</p><p id="fe" role="alert"></p><button id="gok" class="big">Connect</button>';if(!$('dlg').open)$('dlg').showModal();$('gk').focus()}
+function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Settings';$('dp').textContent=upd?'List updated '+US.format(upd-new Date(upd).getTimezoneOffset()*6e4)+', '+new Date(upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Games List';
+  const sw=(k,t,d,on)=>`<button class="opt" role="switch" aria-checked="${on}" data-set="${k}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`,go=(id,t,d,b)=>`<div class="opt"><span><b>${t}</b><small>${d}</small></span><button id="${id}" class="tick">${b}</button></div>`,k=!!box.get('key');
+  $('body').innerHTML=`<div class="pane">${sw('mine','Count down to my games only','Skips games you are waiting on or have not decided about',!!SET.mine)}${sw('norumor','Hide rumors in News','Shows official and confirmed news only',!!SET.norumor)}</div>
+  <div class="pane">${SITE?go('link','Spreadsheet',k?'Connected. New games go in at the daily sync.':'Not connected yet. New games stay on this phone.',k?'Change key':'Connect'):''}${go('bk','Back up','Notes, progress and deleted games, in one file','Save')}${go('rs','Restore','From a backup file','Choose')}${go('rl','App version','Gets the latest app and list','Refresh')}</div><p id="fe" role="status"></p><input id="rf" type="file" accept="application/json,.json" hidden>`;
+  if(!$('dlg').open)$('dlg').showModal()}
+async function backup(){const f=new File([JSON.stringify({app:'games-list',saved:new Date().toISOString(),hunt:H,added:A,set:SET})],'Games List backup '+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+async function restore(f){try{const d=JSON.parse(await f.text()),ob=x=>x&&typeof x==='object'&&!Array.isArray(x);if(d.app!=='games-list'||!ob(d.hunt))throw 0;
+    H={...H,...d.hunt};A={...(ob(d.added)?d.added:{}),...A};SET=ob(d.set)?d.set:SET;box.set('hunt',H);box.set('set',SET);keepAdded();draw();settings();$('fe').textContent='Your backup is back.'}
+  catch{$('fe').textContent='That file is not a Games List backup.'}}
 async function connect(){
   try{db=await window.claude?.use?.('db')}catch{}
-  if(!db){local=true;try{H=box.get('hunt')||{};A=box.get('added')||{};mix()}catch{}ready=true;draw();if(SITE)send();return}
+  if(!db){local=true;try{H=box.get('hunt')||{};A=box.get('added')||{};SET=box.get('set')||{};mix()}catch{}ready=true;draw();if(SITE)send();return}
   const t=setTimeout(()=>{if(!ready)$('msg').textContent='Your progress is slow to load. It will appear here once you are online.'},1e4);
   db.collection('added').onSnapshot(s=>{const N={};s.docs.forEach(d=>N[d.id]=d.data());A=N;mix();draw()},()=>{});
   db.collection('hunt').onSnapshot(s=>{if(s.metadata?.fromCache&&!ready)return;clearTimeout(t);
@@ -287,11 +303,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='undo'||d.back){const id=d.back||lastGone;$('toast').hidden=true;if(H[id])save(id,{gone:false})}
   else if(b.id==='new')form();
   else if(b.id==='link')linkForm();
+  else if(b.id==='gear')settings();
+  else if(d.set){SET={...SET,[d.set]:!SET[d.set]};box.set('set',SET);b.setAttribute('aria-checked',!!SET[d.set]);draw()}
+  else if(b.id==='bk')backup();
+  else if(b.id==='rs')$('rf').click();
+  else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
   else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);$('dlg').close();send()}
   else if(b.id==='ed')form(cur);
   else if(b.id==='fok')addGame(b);
   else if(b.id==='rm'){if(b.dataset.sure){const id=cur,mine=id in A,had=id in H;clearTimeout(timers[id]);delete timers[id];delete H[id];const {[id]:_,...rest}=A;A=rest;$('dlg').close();mix();draw();if(local){box.set('hunt',H);keepAdded()}else Promise.all([had&&db.doc('hunt/'+id).delete(),mine&&db.doc('added/'+id).delete()]).catch(()=>{$('msg').hidden=false;$('msg').textContent='The game was not removed. Try again.'})}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
 });
+document.addEventListener('change',e=>{if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='fd')dayText();
   else if(t.id==='q'){q=t.value;drawGames()}
@@ -335,12 +357,12 @@ addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab)go(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.length){draw();if(SITE)fresh()}});
 addEventListener('claude:export',e=>e.detail.setRows('#list',[...G,...Object.entries(H).filter(([id,h])=>h.gone).map(([id,h])=>({id,title:h.title,date:'',plan:'Deleted from the app'}))].map(g=>({Game:g.title,Date:g.date,Plan:planText(g),Trailer:g.video||'',Store:g.store||'',Guide:g.guide||'',Progress:H[g.id]?.state||'',Notes:H[g.id]?.note||''}))));
 
-const fresh=async()=>{try{const r=await fetch('games.json',{cache:'no-store'});if(r.ok){B=await r.json();await news();mix();draw();send()}}catch{}};
+const fresh=async()=>{try{const r=await fetch('games.json',{cache:'no-store'});if(r.ok){upd=Date.parse(r.headers.get('last-modified'))||upd;B=await r.json();await news();mix();draw();send()}}catch{}};
 if(SITE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const news=async()=>{try{const r=await fetch('news.json',{cache:'no-cache'});if(r.ok)News=await r.json()}catch{}};
 const start=async st=>{
   if(st?.q){q=st.q;$('q').value=q}if(st?.flt)flt=st.flt;go(st?.tab||location.hash.slice(1));
-  try{const r=await fetch('games.json',{cache:'no-cache'});if(!r.ok)throw 0;B=await r.json()}catch{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
+  try{const r=await fetch('games.json',{cache:'no-cache'});if(!r.ok)throw 0;upd=Date.parse(r.headers.get('last-modified'))||0;B=await r.json()}catch{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
   await news();mix();draw();connect()};
 window.claude?.hot?.snapshot(()=>({tab,flt,q}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
