@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Games List</title>
+<meta name="claude:search" content="A phone app for a PS5 games wishlist. It counts down to the next release, lists the upcoming games in date order, lists every game with search and filters, and lets you add new games, note your progress in each one, and delete the finished ones. Navy blue glass panels, a floating tab bar with a sliding bubble and a large peach countdown. Also called a game backlog, release calendar or trophy tracker.">
+<meta name="theme-color" content="#04112b">
+<meta name="apple-mobile-web-app-title" content="Games List">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--ink:#fff;--soft:#c9d6ee;--peach:#fec394;--navy:#0b2a5b;--bought:#7fe0b8;--buy:#fec394;--rent:#8fc3ff;--wait:#c9b8ff;--open:#d5dbe6;
+--edge:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 -1.2px .5px #ffffff80,inset 0 0 16px #ffffff14;--pane:linear-gradient(155deg,#ffffff24,#ffffff08 38%,#ffffff05 62%,#ffffff17)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.45 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+background:#04112b}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(62% 34% at 96% 4%,#2c5cab 0,#2c5cab00 100%),radial-gradient(58% 30% at -4% 34%,#1b478f 0,#1b478f00 100%),radial-gradient(52% 26% at 88% 57%,#27408fb3 0,#27408f00 100%),radial-gradient(66% 30% at 12% 88%,#134f7da6 0,#134f7d00 100%),radial-gradient(60% 26% at 92% 100%,#1f4a96 0,#1f4a9600 100%),linear-gradient(#061a3e,#030e25)}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{position:relative;height:100%;padding-top:env(safe-area-inset-top,0px);touch-action:pan-y;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+section[hidden]{display:none}.in{max-width:760px;margin:0 auto;padding:0 20px}
+.soft{color:var(--soft)}
+.pane{background:var(--pane);box-shadow:var(--edge),0 12px 30px #04153566;border-radius:28px;padding:4px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="main">
+
+<style>
+#hero{display:block;width:100%;text-align:left;position:relative;overflow:hidden;padding:0}
+#hero:focus-visible{outline-offset:-6px}
+#hero .mid{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px}#hero .n{display:flex;align-items:baseline;gap:9px;font-size:clamp(40px,12vw,68px)}#hero .n i{font-style:normal;font-size:20px;font-weight:600}#hero .long+.mid .n{font-size:clamp(30px,8.4vw,49px)}
+#cups{overflow:visible;flex:none;width:clamp(84px,25.5vw,150px);height:auto;margin-right:2px;filter:drop-shadow(0 10px 14px #04153580)}
+#hero .in{position:relative;padding:14px 20px 8px 24px;display:flex;flex-direction:column}
+#hero b{font-size:1em;line-height:1;font-weight:700;letter-spacing:-.03em;color:var(--peach)}
+#hero h1{font-size:clamp(44px,13.5vw,76px);line-height:1.02;overflow-wrap:break-word;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+#hero h1.long{font-size:clamp(32px,9.400vw,55px)}
+#hero p{font-size:16px;text-wrap:balance;font-weight:500;margin-top:6px;color:var(--soft)}
+.head{padding:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.big:active,#chips button:active{transform:scale(.95)}
+#key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:14px 0 0;font-size:14px}
+#key span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:7px}
+.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:62px;padding:9px 0;text-align:left;border-bottom:1px solid #ffffff24}
+.row:last-child{border-bottom:0}
+.row::before{content:"";width:8px;height:34px;border-radius:4px;background:var(--c)}
+.row strong{display:block;font-weight:600;line-height:1.25}.row small{display:block;margin-top:2px;line-height:1.4;font-size:14px;color:var(--soft)}
+.row em{font-style:normal;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.pane>.soft{padding:14px 0}
+</style>
+<section id="next">
+  <div class="in"><h1 class="tt" style="padding-top:26px">Games to Play</h1></div>
+  <button id="hero"><span class="in"><h1 id="ht">Opening your list</h1><span class="mid"><span><span class="n"><b id="hn">…</b><i id="hu"></i></span><p id="hd"></p></span><svg id="cups" viewBox="0 0 196 210" role="img" aria-label="Bronze, silver, gold and platinum trophies"><defs><linearGradient id="mb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".5" stop-color="#c9793f"/><stop offset="1" stop-color="#7a3d17"/></linearGradient><linearGradient id="ms" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#b9c4d4"/><stop offset="1" stop-color="#66748c"/></linearGradient><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#eeb52f"/><stop offset="1" stop-color="#97640a"/></linearGradient><linearGradient id="mp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a9d4ff"/><stop offset="1" stop-color="#5a83c4"/></linearGradient></defs><g transform="translate(41 0) scale(1.16)"><g fill="none" stroke="url(#mp)" stroke-width="8" stroke-linecap="round"><path d="M27 22H13c-4 0-6 3-5 7c2 17 13 27 26 29"/><path d="M73 22h14c4 0 6 3 5 7c-2 17-13 27-26 29"/></g><path d="M43 66h14l3 20H40zM30 84h40a5 5 0 0 1 5 5v8H25v-8a5 5 0 0 1 5-5z" fill="url(#mp)"/><path d="M23 9h54c0 36-9 61-27 61S23 45 23 9z" fill="url(#mp)" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/><ellipse cx="50" cy="9.500" rx="27" ry="5.500" fill="#5a83c4" stroke="#ffffff" stroke-width="2"/><path d="M30 19c1 16 4 28 10 37c-3-10-4-22-4-36z" fill="#fff" fill-opacity=".75"/><path d="M50 23l4.200 8.600 9.400 1.300-6.800 6.600 1.600 9.400-8.400-4.500-8.400 4.500 1.600-9.400-6.800-6.600 9.400-1.300z" fill="#123b7c" stroke="#fff" stroke-opacity=".8" stroke-width="1"/></g><g transform="translate(0 140) scale(0.6)"><g fill="none" stroke="url(#mb)" stroke-width="8" stroke-linecap="round"><path d="M27 22H13c-4 0-6 3-5 7c2 17 13 27 26 29"/><path d="M73 22h14c4 0 6 3 5 7c-2 17-13 27-26 29"/></g><path d="M43 66h14l3 20H40zM30 84h40a5 5 0 0 1 5 5v8H25v-8a5 5 0 0 1 5-5z" fill="url(#mb)"/><path d="M23 9h54c0 36-9 61-27 61S23 45 23 9z" fill="url(#mb)" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/><ellipse cx="50" cy="9.500" rx="27" ry="5.500" fill="#7a3d17" stroke="#ffd9b8" stroke-width="2"/><path d="M30 19c1 16 4 28 10 37c-3-10-4-22-4-36z" fill="#fff" fill-opacity=".75"/></g><g transform="translate(67 140) scale(0.6)"><g fill="none" stroke="url(#ms)" stroke-width="8" stroke-linecap="round"><path d="M27 22H13c-4 0-6 3-5 7c2 17 13 27 26 29"/><path d="M73 22h14c4 0 6 3 5 7c-2 17-13 27-26 29"/></g><path d="M43 66h14l3 20H40zM30 84h40a5 5 0 0 1 5 5v8H25v-8a5 5 0 0 1 5-5z" fill="url(#ms)"/><path d="M23 9h54c0 36-9 61-27 61S23 45 23 9z" fill="url(#ms)" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/><ellipse cx="50" cy="9.500" rx="27" ry="5.500" fill="#66748c" stroke="#ffffff" stroke-width="2"/><path d="M30 19c1 16 4 28 10 37c-3-10-4-22-4-36z" fill="#fff" fill-opacity=".75"/></g><g transform="translate(134 140) scale(0.6)"><g fill="none" stroke="url(#mg)" stroke-width="8" stroke-linecap="round"><path d="M27 22H13c-4 0-6 3-5 7c2 17 13 27 26 29"/><path d="M73 22h14c4 0 6 3 5 7c-2 17-13 27-26 29"/></g><path d="M43 66h14l3 20H40zM30 84h40a5 5 0 0 1 5 5v8H25v-8a5 5 0 0 1 5-5z" fill="url(#mg)"/><path d="M23 9h54c0 36-9 61-27 61S23 45 23 9z" fill="url(#mg)" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/><ellipse cx="50" cy="9.500" rx="27" ry="5.500" fill="#97640a" stroke="#fff3b8" stroke-width="2"/><path d="M30 19c1 16 4 28 10 37c-3-10-4-22-4-36z" fill="#fff" fill-opacity=".75"/></g></svg></span></span></button>
+  <div class="in"><div id="outs"><div class="head"><h2>Out Now</h2></div><div id="out" class="pane"></div></div>
+  <div class="head"><h2>On the Way</h2></div><div id="shelf" class="pane"></div><div id="key"></div></div>
+</section>
+
+<style>
+#bar{padding-top:26px}.head h2,#list h3,.tt{margin-left:4px}.tt{font-size:32px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+#q{width:100%;height:50px;border:0;border-radius:25px;background:var(--pane);box-shadow:var(--edge);padding:0 18px;font-size:17px;margin-top:14px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--soft);opacity:1}
+#chips{touch-action:pan-x;display:flex;gap:8px;overflow-x:auto;padding:14px 20px 6px;margin:0 -20px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;height:44px;padding:0 17px;border-radius:22px;background:var(--pane);box-shadow:var(--edge);font-weight:600;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#chips button[aria-pressed=true]{background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy)}
+#list h3{font-size:19px;font-weight:650;color:var(--peach);padding:22px 0 9px}
+</style>
+<section id="games" hidden><div class="in">
+  <div id="bar"><h2 id="gh" class="tt">All Games</h2><input id="q" type="search" placeholder="Search your games" aria-label="Search your games" autocomplete="off"><div id="chips" role="group" aria-label="Filter by plan"></div></div>
+  <p id="msg" class="soft" role="status">Loading your progress…</p>
+  <div id="list"></div>
+  <details id="gone" hidden><summary id="gn"></summary><div id="gl" class="pane"></div></details></div>
+</section>
+
+<style>
+.big{width:100%;min-height:52px;border-radius:26px;font-weight:650;padding:10px 16px;color:var(--navy);background:linear-gradient(170deg,#ffe4cc,#fec394 55%);box-shadow:inset 0 1px 0 #fff,0 8px 18px #04153559;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+#gone{margin-top:22px}#gone summary{min-height:44px;font-weight:600;color:var(--soft);cursor:pointer;padding:10px 0}.back{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff24}.back:last-child{border:0}.back button{flex:none;min-height:44px;padding:0 16px}
+#toast{position:fixed;z-index:6;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(calc(100% - 32px),470px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;border-radius:28px;background:linear-gradient(170deg,#ffffff38,#ffffff14),#143673;box-shadow:var(--edge),0 14px 34px #020c2280}#toast[hidden]{display:none}#toast button{flex:none;min-height:44px;padding:0 16px;color:var(--peach);font-weight:700}
+#msg{padding-top:14px;font-size:15px}
+</style>
+
+</main>
+
+<style>
+#dock{position:fixed;z-index:5;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),470px);transform:translateX(-50%);display:flex;gap:10px}
+#new{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.25,1.6,.45,1);background:linear-gradient(165deg,#ffeddcf2,#fec394e0 55%,#ffd9b8eb);-webkit-backdrop-filter:blur(9px) saturate(1.8);backdrop-filter:blur(9px) saturate(1.8);color:var(--navy);box-shadow:inset 0 1.5px 1px #fff,inset 0 -1.5px 1px #ffffffb3,0 14px 34px #020c2266}#new:active{transform:scale(1.14)}#new:disabled{opacity:.6}
+#new svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+nav{position:relative;flex:1;display:grid;grid-template-columns:repeat(2,1fr);padding:5px;border-radius:36px;touch-action:none;user-select:none;-webkit-user-select:none;
+background:linear-gradient(165deg,#ffffff30,#ffffff0a 45%,#ffffff1f);background-color:#07193d5c;-webkit-backdrop-filter:blur(9px) saturate(1.25) brightness(1.02);backdrop-filter:blur(9px) saturate(1.25) brightness(1.02);box-shadow:var(--edge),0 14px 34px #020c2280}
+nav button{position:relative;z-index:1;height:58px;font-size:13px;font-weight:600;color:#fff;display:grid;place-items:center;align-content:center;gap:3px;border-radius:30px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav button[aria-current=page]{color:var(--peach)}
+#bub{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/2);border-radius:30px;transform:translateX(calc(var(--p,0)*100%)) scale(var(--sx,1),var(--sy,1));transition:transform .5s cubic-bezier(.25,1.45,.45,1);
+background:linear-gradient(165deg,#ffffff5c,#ffffff1a 45%,#ffffff38);box-shadow:inset 0 1.5px 1px #ffffffb3,inset 0 -1.5px 1px #ffffff59,inset 0 0 12px #ffffff26,0 4px 12px #020c224d}
+nav.drag #bub{--sx:1.14;--sy:1.2;transition:transform .12s ease-out}
+dialog{border:0;margin:auto auto 0;width:100%;max-width:640px;max-height:90%;border-radius:38px 38px 0 0;padding:0;color:#fff;overflow-y:auto;overscroll-behavior:contain;
+background:linear-gradient(165deg,#ffffff30,#ffffff08 38%,#ffffff12);background-color:#07183b99;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 0 16px #ffffff14,0 -10px 50px #020817b3}
+dialog[open]{animation:up .42s cubic-bezier(.25,1.2,.4,1)}@keyframes up{from{transform:translateY(100%)}}
+dialog::backdrop{background:#04122b4d}
+dialog .top{padding:32px 22px 4px;position:relative}
+#x{position:absolute;top:0;left:50%;width:120px;height:26px;margin-left:-60px;padding:0}#x::before{content:"";position:absolute;top:9px;left:40px;width:40px;height:5px;border-radius:3px;background:#ffffff80}
+dialog .top h2{font-size:29px;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px}
+#body{padding:16px 22px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+.links{display:flex;flex-wrap:wrap;gap:10px}.links a{flex:1 1 30%;min-height:50px;display:grid;place-items:center;text-align:center;border-radius:25px;background:var(--pane);box-shadow:var(--edge);color:#fff;font-weight:650;text-decoration:none;padding:8px 14px}
+.links a.sm{font-size:14px;line-height:1.25;font-weight:600}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:28px;background:#020b1f80;box-shadow:inset 0 1px 3px #020817,inset 0 -1px 0 #ffffff26;touch-action:pan-y;user-select:none;-webkit-user-select:none}.seg button,.tick{min-height:46px;border-radius:24px;font-weight:600}
+.seg button{position:relative;z-index:1;padding:0;white-space:nowrap;font-size:15px}
+.seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:24px;transform:translateX(calc(var(--p,0)*100%)) scale(var(--sx,1),var(--sy,1));transition:transform .5s cubic-bezier(.25,1.45,.45,1);background:linear-gradient(165deg,#ffffff5c,#ffffff1a 45%,#ffffff38);box-shadow:inset 0 1.5px 1px #ffffffb3,inset 0 -1.5px 1px #ffffff59,0 4px 12px #020c224d}
+.seg.drag i{--sx:1.08;--sy:1.16;transition:transform .12s ease-out}
+.tick{background:var(--pane);box-shadow:var(--edge)}
+.seg button[aria-pressed=true]{color:var(--peach)}
+.tick[aria-pressed=true]{background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:14px;font-weight:600;display:block}
+select{-webkit-appearance:none;appearance:none;color:#fff}dialog option{color:#0b2a5b;background:#fff}dialog input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+dialog input,select,textarea{width:100%;height:52px;border:1px solid #ffffff59;border-radius:18px;background:#04153566;padding:0 14px;font-size:18px;font-weight:600;line-height:normal;text-align:left;margin-top:4px}
+.day b{display:block;position:relative;height:52px;margin-top:4px}.day input{display:block;margin:0;color:transparent;-webkit-text-fill-color:transparent}.day input::-webkit-datetime-edit,.day input::-webkit-date-and-time-value{opacity:0}.day input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}.day span{position:absolute;inset:0 15px;display:flex;align-items:center;line-height:1;font-size:18px;font-weight:600;pointer-events:none}
+textarea{display:block;height:88px;padding:12px 14px;font-size:16px;font-weight:400;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
+dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0 0 0 1px #fec39480;border-radius:18px;padding:12px 16px;font-size:15px}
+#rm{min-height:44px;color:#ffb4a8;font-weight:650;justify-self:start}
+@media (prefers-reduced-transparency:reduce){nav,dialog{background:#143468;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+<div id="dock"><nav aria-label="Sections" id="nav"><span id="bub"></span>
+  <button data-tab="next"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Next</button>
+  <button data-tab="games"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.600-.8L23 19l-3.600.8z"/></svg>All Games</button>
+</nav><button id="new" aria-label="Add a game to the list"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+<dialog id="dlg" aria-labelledby="dt"><div class="top" id="dtop"><button id="x" aria-label="Close"></button><h2 id="dt"></h2><p id="dp"></p></div><div id="body"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PLAN={bought:'Bought',buy:'Buy',rent:'Rent',wait:'Waiting',open:'Undecided'};
+const TABS=['next','games'];
+const ROUGH=y=>['???',...[y,y+1].flatMap(n=>['Early '+n,'Spring '+n,'Summer '+n,'Fall '+n,''+n]),''+(y+2)];
+const PLANS=['???','Bought','Buy Myself','Rent','Wait for Gameplay','Wait for Price','Wait for Sale','PowerPyx'];
+let lastGone='',toastT=0,B=[],A={},G=[],H={},tab='next',flt='all',q='',cur=null,ready=false,db=null,local=false;
+const SITE=/\.github\.io$/.test(location.hostname)?`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/added.json`:'',KEY='games-list-',box={get:k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
+const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
+const plan=p=>/^bought/i.test(p)?'bought':/buy/i.test(p)?'buy':/^rent/i.test(p)?'rent':/^(wait|decide)/i.test(p)?'wait':'open';
+const US=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'}),say=day=>US.format(day*864e5); // Friday, October 2, 2026
+const left=g=>g.day==null?null:g.day-today();
+const col=g=>`--c:var(--${g.group})`;
+const isOut=g=>g.day!=null&&left(g)<=0&&!g.warn;
+function when(g){ // sort key and heading of a date as the sheet writes it
+  const m=/^(\w+) (\d+), (\d{4})$/.exec(g.date);
+  if(m&&MON.includes(m[1])){g.day=Date.UTC(+m[3],MON.indexOf(m[1]),+m[2])/864e5;g.head=m[1]+' '+m[3];g.sort=g.day;return}
+  const y=+(/\d{4}/.exec(g.date)||[9999])[0],D=(m,d)=>Date.UTC(y,m-1,d)/864e5,t=g.date.toLowerCase(),mi=MON.findIndex(n=>t.includes(n.toLowerCase()));
+  g.day=null;g.head=y===9999?'No date yet':g.date;
+  g.sort=y===9999?1e9:mi>=0?D(mi+1,1)-.2:/q[1-4]/.test(t)?D(+/q([1-4])/.exec(t)[1]*3-2,1)-.3:/spring/.test(t)?D(3,20)-.3:/summer/.test(t)?D(6,21)-.3:/fall|autumn/.test(t)?D(9,22)-.3:/winter/.test(t)?D(12,21)-.3:/early/.test(t)?D(1,1)-.4:/late/.test(t)?D(9,1)-.4:/\d{4}\D+\d{4}/.test(t)?D(12,31)+.7:D(12,31)+.5;
+}
+const row=g=>`<button class="row" data-id="${esc(g.id)}" style="${col(g)}"><span><strong>${esc(g.title)}</strong><small>${g.day!=null?say(g.day)+'<br>':''}${esc(planText(g))}</small></span><em>${g.day==null||g.warn?'':left(g)>0?left(g)+(left(g)===1?' day':' days'):H[g.id]?.state==='done'?'Finished':H[g.id]?.state==='playing'?'Playing':'Out'}</em></button>`;
+const dateText=g=>g.day!=null?say(g.day):g.head;
+const planText=g=>!g.plan||g.plan==='???'?'Undecided':g.plan;
+
+function drawNext(){
+  const soon=G.filter(g=>g.day!=null&&left(g)>=0&&!g.warn),n=soon[0];
+  if(n){const l=left(n);$('hn').textContent=l||'Today';$('hu').textContent=l?(l===1?'day to go':'days to go'):'';$('ht').className=n.title.length>22?'long':'';$('ht').textContent=n.title;
+    $('hd').textContent=say(n.day);$('hero').dataset.id=n.id}
+  else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date in your spreadsheet.';delete $('hero').dataset.id}
+  $('shelf').innerHTML=soon.filter(g=>left(g)>0).map(row).join('')||'<p class="soft">No exact dates ahead.</p>';
+  $('key').innerHTML=Object.entries(PLAN).filter(([k])=>soon.some(g=>g.group===k)).map(([k,v])=>`<span style="--c:var(--${k})">${v}</span>`).join('');
+  const out=G.filter(g=>isOut(g)&&H[g.id]?.state!=='done');
+  $('out').innerHTML=out.map(row).join('')||'<p class="soft">Everything that is out is finished.</p>';
+}
+function drawGames(){
+  const n=k=>k==='all'?G.length:G.filter(g=>g.group===k).length;
+  $('chips').innerHTML=Object.entries({all:'All',...PLAN}).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===flt}">${v} ${n(k)}</button>`).join('');
+  const L=G.filter(g=>(flt==='all'||g.group===flt)&&g.title.toLowerCase().includes(q.trim().toLowerCase()));
+  $('gh').textContent=L.length===G.length?`All ${G.length} Games`:L.length+(L.length===1?' Game':' Games');
+  const M=new Map();L.forEach(g=>M.has(g.head)?M.get(g.head).push(g):M.set(g.head,[g]));
+  $('list').innerHTML=[...M].map(([h,a])=>`<h3>${esc(h)}</h3><div class="pane">${a.map(row).join('')}</div>`).join('')||'<p class="soft" style="padding-top:20px">No game matches. Try a shorter word or another filter.</p>';
+}
+function drawGone(){ // deleted games, and what the saving has to say
+  const X=Object.entries(H).filter(([,h])=>h.gone);
+  $('gone').hidden=!X.length;$('gn').textContent=`Deleted from the app (${X.length})`;$('gl').innerHTML=X.map(([id,h])=>`<div class="back"><span>${esc(h.title||'Untitled')}</span><button class="tick" data-back="${esc(id)}" aria-label="Bring back ${esc(h.title)}">Bring back</button></div>`).join('');
+  if(ready&&!SITE){$('msg').textContent=local?'Saved on this device only.':'';$('msg').hidden=!local}else if(ready&&$('msg').dataset.k==null)$('msg').hidden=true;
+}
+const mix=()=>{G=[...B,...Object.entries(A).filter(([id])=>!B.some(g=>g.id===id)).map(([id,a])=>({kind:'Trailer',...a,title:String(a.title||'Untitled'),date:String(a.date||'???'),id,added:true}))];G=G.filter(g=>!H[g.id]?.gone);G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
+const draw=()=>{mix();$('new').disabled=!ready;drawNext();drawGames();drawGone()};
+function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!==tab;
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').scrollTop=0;$('nav').style.setProperty('--p',TABS.indexOf(tab))}
+
+function open(id){
+  const g=G.find(x=>x.id===id),s=H[id]||{};if(!g&&!H[id])return;cur=id;
+  $('dtop').style.cssText=g?col(g):'--c:var(--peach)';$('dt').textContent=g?.title||s.title;
+  const l=g?left(g):null;$('dp').textContent=g?[dateText(g)+(l>0&&!g.warn?` (${l} ${l===1?'day':'days'})`:''),planText(g)].join(' · '):'Added by you';
+  const extra=g?.added?'<p class="note">Added in the app. It goes into your spreadsheet at the next daily sync.</p>':'';
+  const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide']].filter(a=>/^https:\/\//.test(a[0]||'')):[];
+  const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
+  $('body').innerHTML=extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(a=>`<a href="${esc(a[0])}" target="_blank" rel="noopener"${a[1].length>18?' class="sm"':''}>${esc(a[1])}</a>`).join('')}</div>`:'')+(facts?`<p><b>${esc(facts)}</b></p>`:'')+
+  `<div class="seg" role="group" aria-label="Progress"><i></i>${[['','Not started'],['playing','Playing'],['done','Finished']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
+  <div class="f"><button class="tick" data-k="plat">Platinum</button><button class="tick" data-k="full">100%</button></div>
+  <div id="fin" hidden><button id="del" class="big">Delete from the app</button><p class="soft" style="font-size:14px;padding-top:8px">You can bring it back at the bottom of All Games. Your spreadsheet stays as it is.</p></div>
+  <label>Notes<textarea id="note" maxlength="2000" placeholder="Missables, glitched trophies, what to do next"></textarea></label>${g?.added?'<div class="f"><button id="ed" class="tick">Edit details</button><button id="rm" style="justify-self:center">Remove this game</button></div>':g?'':'<button id="rm">Remove this game</button>'}`;
+  $('note').value=s.note||'';marks();
+  if(!$('dlg').open)$('dlg').showModal();
+}
+function form(id){ // a new game for the list, or an edit of one that was added here
+  const a=A[id]||{},m=/^(\w+) (\d+), (\d{4})$/.exec(a.date||''),iso=m?`${m[3]}-${String(MON.indexOf(m[1])+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`:'';
+  const opt=(L,v)=>[...new Set([...L,v].filter(Boolean))].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${o==='???'?'Not known yet':esc(o)}</option>`).join('');
+  cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New game';$('dp').textContent=id?a.title:'Goes straight into your list';
+  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label><label class="day">Exact date<b><input id="fd" type="date" value="${iso}"><span id="fs"></span></b></label><label>Or roughly<select id="fr">${opt(ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),m?'???':a.date||'???')}</select></label><label>Plan<select id="fp">${opt(PLANS,a.plan||'???')}</select></label><label>Trailer link<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
+  dayText();$('fn').value=a.title||'';$('fv').value=a.video||'';$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
+const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date'};
+const slug=t=>t.replace(/[’']/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'game-'+Date.now();
+async function addGame(b){
+  const t=$('fn').value.trim(),v=$('fv').value.trim(),d=$('fd').value,old=b.dataset.edit,id=old||slug(t),no=(m,f)=>{$('fe').textContent=m;$(f)?.focus()};
+  if(!t)return no('Give the game a name first.','fn');if(v&&!/^https:\/\/\S+$/.test(v))return no('The link has to start with https://','fv');
+  if(!old&&H[id]?.gone)return no('You deleted that game. You can bring it back at the bottom of All Games.','fn');
+  if(!old&&G.some(g=>g.id===id))return no('That game is already on your list.','fn');
+  const [y,m,n]=d.split('-').map(Number),doc={title:t,date:d?`${MON[m-1]} ${n}, ${y}`:$('fr').value,plan:$('fp').value,video:v,at:A[id]?.at||new Date().toISOString()};
+  b.disabled=true;try{if(local){A[id]=doc;keepAdded()}else await db.doc('added/'+id).set(doc);A={...A,[id]:doc};mix();draw();if($('fok')===b)open(id)}catch{b.disabled=false;no('That was not saved. Check your connection and try again.')}}
+function marks(){const s=H[cur]||{};if($('fin'))$('fin').hidden=!(s.plat||s.full);if($('rm'))$('rm').hidden=!!(s.plat||s.full);
+  $('body').querySelector('.seg')?.style.setProperty('--p',['','playing','done'].indexOf(s.state||''));
+  $('body').querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',(s.state||'')===b.dataset.s));
+  $('body').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!s[b.dataset.k]));
+  $('body').querySelectorAll('button,input,textarea').forEach(e=>e.disabled=!ready)}
+
+/* saving: 1 document for each game, 1 write at a time */
+const timers={},busy={};
+function save(id,p){H[id]={state:'',...H[id],...p,title:G.find(g=>g.id===id)?.title||H[id]?.title||p.title||''};draw();
+  if(local){box.set('hunt',H);return}
+  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];write(id)},350)}
+async function write(id){if(busy[id]){busy[id]=2;return}busy[id]=1;
+  try{await db.doc('hunt/'+id).set(H[id])}catch{$('msg').hidden=false;$('msg').textContent='The last change was not saved. Check your connection and try it again.'}
+  const again=busy[id]===2;delete busy[id];if(again)write(id)}
+/* added.json in the repository is the letter box: this phone writes it, the daily sync reads it */
+let sending=0;const keepAdded=()=>{box.set('added',A);if(SITE){box.set('owed',1);setTimeout(send,0)}};
+const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+async function send(){
+  if(!SITE||!ready)return;const k=box.get('key');
+  for(const id in A)if(B.some(g=>g.id===id)){delete A[id];box.set('owed',1)}box.set('added',A); // it is in the spreadsheet now
+  if(!box.get('owed')){tell('');return}if(!k){tell('key');return}if(sending)return;sending=1;box.set('owed',0);
+  try{const h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'},r=await fetch(SITE+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok&&r.status!==404)throw r.status;
+    const w=await fetch(SITE,{method:'PUT',headers:h,body:JSON.stringify({message:'Games added on the phone',content:b64(JSON.stringify(A,null,1)),sha:r.ok?(await r.json()).sha:undefined})});if(!w.ok)throw w.status;tell('')}
+  catch(e){box.set('owed',1);tell(e===401||e===403||e===404?'bad':'net')}
+  sending=0;if(box.get('owed')===1&&$('msg').dataset.k==='')send()}
+function tell(k){const M={key:'New games are saved on this phone. Connect it once to send them to your spreadsheet.',bad:'GitHub did not accept your key. Connect again with a new one.',net:'Your new games are waiting for a connection.'},m=$('msg');m.dataset.k=k;m.hidden=!k;m.innerHTML=k?esc(M[k])+(k==='net'?'':' <button id="link" class="tick">Connect</button>'):''}
+function linkForm(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Connect to your spreadsheet';$('dp').textContent='Only once on this phone';
+  $('body').innerHTML='<label>Your GitHub key<input id="gk" type="password" autocomplete="off" placeholder="github_pat_…"></label><p class="soft" style="font-size:14px">It stays on this phone and is sent only to GitHub.</p><p id="fe" role="alert"></p><button id="gok" class="big">Connect</button>';if(!$('dlg').open)$('dlg').showModal();$('gk').focus()}
+async function connect(){
+  try{db=await window.claude?.use?.('db')}catch{}
+  if(!db){local=true;try{H=box.get('hunt')||{};A=box.get('added')||{};mix()}catch{}ready=true;draw();if(SITE)send();return}
+  const t=setTimeout(()=>{if(!ready)$('msg').textContent='Your progress is slow to load. It will appear here once you are online.'},1e4);
+  db.collection('added').onSnapshot(s=>{const N={};s.docs.forEach(d=>N[d.id]=d.data());A=N;mix();draw()},()=>{});
+  db.collection('hunt').onSnapshot(s=>{if(s.metadata?.fromCache&&!ready)return;clearTimeout(t);
+    const N={};s.docs.forEach(d=>N[d.id]=d.data());for(const id in {...timers,...busy})if(H[id])N[id]=H[id];
+    H=N;const first=!ready;ready=true;draw();if($('dlg').open&&(first||!$('body').contains(document.activeElement)))cur&&(H[cur]||G.some(g=>g.id===cur))?open(cur):$('dlg').close()},
+    ()=>{$('msg').hidden=false;$('msg').textContent='Your progress could not be loaded. Close the app and open it again.'});
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=H[cur]||{};
+  if(d.tab){if($('nav').dataset.slid)return;go(d.tab);location.hash=d.tab}
+  else if(d.id)open(d.id);
+  else if(d.f){flt=d.f;drawGames();$('chips').querySelector(`[data-f=${flt}]`).focus()}
+  else if(b.id==='x')$('dlg').close();
+  else if(d.s!=null){if(b.parentNode.dataset.slid)return;save(cur,{state:d.s});marks()}
+  else if(d.k){const on=!s[d.k],p={[d.k]:on};if(d.k==='full'&&on)p.state='done';else  if(on&&!s.state)p.state='playing';save(cur,p);marks()}
+  else if(b.id==='del'){const id=cur;lastGone=id;$('dlg').close();save(id,{gone:true});$('tt').textContent=H[id].title+' deleted';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,7000)}
+  else if(b.id==='undo'||d.back){const id=d.back||lastGone;$('toast').hidden=true;if(H[id])save(id,{gone:false})}
+  else if(b.id==='new')form();
+  else if(b.id==='link')linkForm();
+  else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);$('dlg').close();send()}
+  else if(b.id==='ed')form(cur);
+  else if(b.id==='fok')addGame(b);
+  else if(b.id==='rm'){if(b.dataset.sure){const id=cur,mine=id in A,had=id in H;clearTimeout(timers[id]);delete timers[id];delete H[id];const {[id]:_,...rest}=A;A=rest;$('dlg').close();mix();draw();if(local){box.set('hunt',H);keepAdded()}else Promise.all([had&&db.doc('hunt/'+id).delete(),mine&&db.doc('added/'+id).delete()]).catch(()=>{$('msg').hidden=false;$('msg').textContent='The game was not removed. Try again.'})}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='fd')dayText();
+  else if(t.id==='q'){q=t.value;drawGames()}
+  else if(t.id==='note')save(cur,{note:t.value});});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});$('dlg').addEventListener('close',()=>cur=null);
+/* a sheet follows the finger down, and goes when it is let go far or fast enough */
+{const d=$('dlg');let o=null;const back=()=>{d.style.transition='transform .3s cubic-bezier(.25,1.2,.4,1)';d.style.transform=''};
+d.addEventListener('touchstart',e=>{o=null;if(e.touches.length>1||e.target.closest('textarea'))return;const t=e.touches[0];o={x:t.clientX,y:t.clientY,on:false,l:[]}},{passive:true});
+d.addEventListener('touchmove',e=>{if(!o)return;const t=e.touches[0],dy=t.clientY-o.y,dx=Math.abs(t.clientX-o.x);
+  if(!o.on){if(d.scrollTop>0){o.y=t.clientY;o.x=t.clientX;return}if(dy<0||dx>12&&dx>dy){o=null;return}if(dy<7)return;o.on=true;o.y=t.clientY;d.style.animation='none';d.style.transition='none';document.activeElement?.blur?.()}
+  if(e.cancelable)e.preventDefault();o.d=Math.max(0,t.clientY-o.y);o.l.push([e.timeStamp,o.d]);if(o.l.length>5)o.l.shift();d.style.transform=`translateY(${o.d}px)`},{passive:false});
+const end=()=>{if(!o?.on){o=null;return}const [t0,y0]=o.l[0]||[0,0],[t1,y1]=o.l.at(-1)||[0,0],v=(y1-y0)/Math.max(1,t1-t0),go=o.d>120||v>.55&&o.d>30;o=null;
+  if(!go)return back();d.style.transition='transform .22s ease-in';d.style.transform='translateY(110%)';setTimeout(()=>d.close(),210)};
+d.addEventListener('touchend',end);d.addEventListener('touchcancel',()=>{if(o?.on)back();o=null});
+d.addEventListener('close',()=>{o=null;d.style.transition=d.style.transform=d.style.animation='';d.scrollTop=0})}
+/* swipe the page: the next tab follows the finger, and the bubble with it */
+{const m=$('main'),n=$('nav');let o=null;
+const set=(x,ms)=>{const W=m.clientWidth,a=$(tab),b=o.to&&$(o.to);for(const e of [a,b])if(e)e.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.9,.3,1)`:'none';a.style.transform=`translateX(${x}px)`;if(b)b.style.transform=`translateX(${x+(o.dir<0?W:-W)}px)`;n.style.setProperty('--p',TABS.indexOf(tab)+(b?-x/W:0))};
+const clean=()=>{for(const t of TABS)$(t).style.cssText=''};
+const start=dir=>{const to=TABS[TABS.indexOf(tab)-dir];o.dir=dir;o.to=to;if(to){const b=$(to);b.hidden=false;b.style.cssText=`position:absolute;left:0;width:100%;top:${m.scrollTop}px;padding-top:env(safe-area-inset-top,0px)`}};
+m.addEventListener('touchstart',e=>{if(o?.busy)return;o=e.touches.length>1||e.target.closest('#chips,#q')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY,l:[]}},{passive:true});
+m.addEventListener('touchmove',e=>{if(!o||o.busy)return;const t=e.touches[0],dx=t.clientX-o.x,dy=Math.abs(t.clientY-o.y);
+  if(!o.dir){if(dy>10&&dy>Math.abs(dx)){o=null;return}if(Math.abs(dx)<10||Math.abs(dx)<dy*1.3)return;start(Math.sign(dx))}
+  if(e.cancelable)e.preventDefault();o.d=o.dir<0?Math.min(0,dx):Math.max(0,dx);if(!o.to)o.d*=.22;o.l.push([e.timeStamp,o.d]);if(o.l.length>5)o.l.shift();set(o.d)},{passive:false});
+const end=ok=>{if(!o||o.busy)return;if(!o.dir){o=null;return}const W=m.clientWidth,[t0,x0]=o.l[0],[t1,x1]=o.l.at(-1),v=Math.abs(x1-x0)/Math.max(1,t1-t0),done=ok&&o.to&&(Math.abs(o.d)>W*.3||v>.4&&Math.abs(o.d)>30);
+  o.busy=true;const to=o.to;set(done?(o.dir<0?-W:W):0,280);setTimeout(()=>{clean();o=null;if(done){go(to);location.hash=to}else{if(to)$(to).hidden=true;n.style.setProperty('--p',TABS.indexOf(tab))}},290)};
+m.addEventListener('touchend',()=>end(true));m.addEventListener('touchcancel',()=>end(false))}
+/* the same drop, for the state of a game */
+{let on=null;const at=(n,x)=>{const b=n.getBoundingClientRect();return Math.max(0,Math.min(2,(x-b.left-4)/((b.width-8)/3)-.5))};
+$('body').addEventListener('pointerdown',e=>{const n=e.target.closest('.seg');if(n&&ready)on={n,x:e.clientX,moved:false}});
+addEventListener('pointermove',e=>{if(!on)return;if(!on.moved&&Math.abs(e.clientX-on.x)>6){on.moved=true;on.n.classList.add('drag')}if(on.moved)on.n.style.setProperty('--p',at(on.n,e.clientX))});
+const end=ok=>e=>{if(!on)return;const {n,moved}=on;on=null;n.classList.remove('drag');if(!moved)return;if(ok&&cur){save(cur,{state:['','playing','done'][Math.round(at(n,e.clientX))]});n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60)}marks()};
+addEventListener('pointerup',end(true));addEventListener('pointercancel',end(false))}
+/* the bubble: tap a tab, or hold and slide it like a drop */
+{const n=$('nav');let on=null;const at=e=>{const b=n.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-b.left-5)/((b.width-10)/2)-.5))};
+n.addEventListener('pointerdown',e=>{on={x:e.clientX,moved:false};n.classList.add('drag')});
+addEventListener('pointermove',e=>{if(!on)return;if(Math.abs(e.clientX-on.x)>6)on.moved=true;if(on.moved)n.style.setProperty('--p',at(e))});
+addEventListener('pointerup',e=>{if(!on)return;const m=on.moved;on=null;n.classList.remove('drag');if(m){const t=TABS[Math.round(at(e))];go(t);location.hash=t;n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60)}});
+addEventListener('pointercancel',()=>{if(on){on=null;n.classList.remove('drag');n.style.setProperty('--p',TABS.indexOf(tab))}})}
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab)go(t)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.length){draw();if(SITE)fresh()}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...G,...Object.entries(H).filter(([id,h])=>h.gone).map(([id,h])=>({id,title:h.title,date:'',plan:'Deleted from the app'}))].map(g=>({Game:g.title,Date:g.date,Plan:planText(g),Trailer:g.video||'',Store:g.store||'',Guide:g.guide||'',Progress:H[g.id]?.state||'',Notes:H[g.id]?.note||''}))));
+
+const fresh=async()=>{try{const r=await fetch('games.json',{cache:'no-store'});if(r.ok){B=await r.json();mix();draw();send()}}catch{}};
+if(SITE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const start=async st=>{
+  if(st?.q){q=st.q;$('q').value=q}if(st?.flt)flt=st.flt;go(st?.tab||location.hash.slice(1));
+  try{const r=await fetch('games.json',{cache:'no-cache'});if(!r.ok)throw 0;B=await r.json()}catch{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
+  mix();draw();connect()};
+window.claude?.hot?.snapshot(()=>({tab,flt,q}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
