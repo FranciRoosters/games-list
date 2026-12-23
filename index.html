@@ -25,7 +25,7 @@ try{look(JSON.parse(localStorage.getItem('games-list-set'))||{})}catch{look({})}
 --edge:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 -1.2px .5px #ffffff80,inset 0 0 16px #ffffff14;--pane:linear-gradient(155deg,#ffffff24,#ffffff08 38%,#ffffff05 62%,#ffffff17);
 --bar:linear-gradient(165deg,#ffffff30,#ffffff0a 45%,#ffffff1f);--bartint:color-mix(in srgb,var(--T) 20%,transparent);--rim:inset 0 1.5px 1px #fff,inset 0 -1.5px 1px #ffffffb3;
 --bub:linear-gradient(165deg,#ffffff5c,#ffffff1a 45%,#ffffff38);--bubs:inset 0 1.5px 1px #ffffffb3,inset 0 -1.5px 1px #ffffff59,0 4px 12px #020c224d;
---sheet:color-mix(in srgb,var(--T) 60%,transparent);--sheetg:linear-gradient(165deg,#ffffff30,#ffffff08 38%,#ffffff12);--sheets:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 0 16px #ffffff14;--toast:var(--g2);--solid:color-mix(in srgb,var(--T) 55%,var(--g2))}
+--sheet:color-mix(in srgb,var(--T) 60%,transparent);--sheetg:linear-gradient(165deg,#ffffff30,#ffffff08 38%,#ffffff12);--sheets:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 0 16px #ffffff14;--tile:linear-gradient(160deg,#ffffff3d,#ffffff24);--tiles:inset 0 1px 0 #ffffff59,0 6px 16px color-mix(in srgb,var(--shade) 45%,transparent);--toast:var(--g2);--solid:color-mix(in srgb,var(--T) 55%,var(--g2))}
 [data-hue=plum]{--T:#321545;--D:#1a0925;--S:#200c2d;--g1:#6b3592;--g2:#4d226b;--g3:#5a2a86b3;--g4:#6a2a6fa6;--g5:#4d226b;--soft:#ddd0ea;--dark:#321545;--shade:#12051b}
 [data-hue=wine]{--T:#45152e;--D:#220815;--S:#2b0c1c;--g1:#93345f;--g2:#6b2146;--g3:#7f2a4fb3;--g4:#6f2a5ca6;--g5:#6b2146;--soft:#f0d3df;--dark:#45152e;--shade:#1b050f}
 [data-hue=forest]{--T:#103628;--D:#061a13;--S:#08211a;--g1:#2b785a;--g2:#1b5540;--g3:#24695fb3;--g4:#2a6a45a6;--g5:#1b5540;--soft:#cbe5da;--dark:#103628;--shade:#03120c}
@@ -35,7 +35,7 @@ try{look(JSON.parse(localStorage.getItem('games-list-set'))||{})}catch{look({})}
 --edge:inset 0 0 0 1px color-mix(in srgb,var(--dark) 26%,transparent);--pane:linear-gradient(155deg,#ffffffd9,#ffffff8c 45%,#ffffffb3);
 --bar:linear-gradient(165deg,#ffffffd9,#ffffff80 45%,#ffffffb3);--bartint:#ffffff66;--rim:inset 0 0 0 1px color-mix(in srgb,var(--dark) 26%,transparent);
 --bub:linear-gradient(165deg,#fff,color-mix(in srgb,var(--g1) 14%,#fff));--bubs:inset 0 0 0 1px color-mix(in srgb,var(--dark) 20%,transparent),0 3px 9px color-mix(in srgb,var(--dark) 20%,transparent);
---sheet:color-mix(in srgb,var(--g1) 12%,#ffffffd9);--sheetg:linear-gradient(165deg,#ffffffb3,#ffffff40 45%,#ffffff80);--sheets:inset 0 1.2px .5px #fff,inset 0 0 0 1px color-mix(in srgb,var(--dark) 12%,transparent);--toast:#fff;--solid:color-mix(in srgb,var(--g1) 12%,#fff)}
+--sheet:color-mix(in srgb,var(--g1) 12%,#ffffffd9);--sheetg:linear-gradient(165deg,#ffffffb3,#ffffff40 45%,#ffffff80);--sheets:inset 0 1.2px .5px #fff,inset 0 0 0 1px color-mix(in srgb,var(--dark) 12%,transparent);--tile:linear-gradient(160deg,#fff,#fff);--tiles:0 0 0 1px color-mix(in srgb,var(--dark) 14%,transparent),0 5px 14px color-mix(in srgb,var(--dark) 20%,transparent);--toast:#fff;--solid:color-mix(in srgb,var(--g1) 12%,#fff)}
 [data-solid] nav,[data-solid] #new,[data-solid] dialog{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}[data-solid]{--pane:color-mix(in srgb,var(--g1) 26%,var(--T))}[data-solid][data-theme=light]{--pane:#fff}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;min-height:var(--full,100%);overflow:hidden;background:var(--S)}[data-theme=light]{background:color-mix(in srgb,var(--g1) 20%,#fff)}body{height:var(--full,100%);position:relative;isolation:isolate}
@@ -148,8 +148,8 @@ dialog .top{padding:32px 22px 4px;position:relative}
 dialog .top h2{font-size:calc(29px*var(--ts));line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
 dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px}
 #body{padding:16px 22px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
-.links{display:flex;flex-wrap:wrap;gap:10px}.links a{flex:1 1 40%;min-height:50px;display:grid;place-items:center;text-align:center;border-radius:25px;background:var(--pane);box-shadow:var(--edge);color:var(--ink);font-weight:650;text-decoration:none;padding:8px 14px}
-.links a.sm{font-size:calc(14px*var(--ts));line-height:1.25;font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:4px}.links a{flex:1 1 40%;min-height:58px;display:flex;align-items:center;gap:11px;border-radius:18px;background:var(--tile);box-shadow:var(--tiles);color:var(--ink);font-size:calc(15px*var(--ts));font-weight:600;line-height:1.22;text-align:left;text-decoration:none;padding:9px 12px 9px 10px;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.links a:active{transform:scale(.96)}
+.links svg{flex:none;width:36px;height:36px;padding:8px;border-radius:11px;background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy);fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}.links svg .p{fill:currentColor}.links span{overflow-wrap:break-word;text-wrap:balance}
 .seg{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),1fr);padding:4px;border-radius:28px;box-shadow:var(--edge);touch-action:pan-y;user-select:none;-webkit-user-select:none}.seg button,.tick{min-height:46px;border-radius:24px;font-weight:600}
 .seg button{position:relative;z-index:1;padding:0;white-space:nowrap;font-size:min(calc(15px*var(--ts)),4.2vw)}
 .seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n,3));border-radius:24px;transform:translateX(calc(var(--p,0)*100%)) scale(var(--sx,1),var(--sy,1));transition:transform .5s cubic-bezier(.25,1.45,.45,1);background:var(--bub);box-shadow:var(--bubs)}
@@ -244,6 +244,8 @@ const mark=()=>{if(location.hash)try{history.replaceState(null,'',location.pathn
 function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!==tab;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));top0();$('nav').style.setProperty('--p',TABS.indexOf(tab))}
 
+const ICON={play:'<path class="p" d="M8 5.500v13l10.500-6.500z"/>',book:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.400"/>',bag:'<path d="M5.500 8.500h13l1 11.500h-15zM8.800 8.500V7a3.200 3.200 0 0 1 6.400 0v1.500"/>'};
+const chip=([u,t])=>{const k=/^https:\/\/((www|store)\.)?playstation\.com/.test(u)?'bag':/youtu\.?be/.test(u)?'play':'book',n=t.replace(/^(Guide|Video): /,'');return `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(n[0].toUpperCase()+n.slice(1))}</span></a>`};
 function open(id){
   const g=G.find(x=>x.id===id),s=H[id]||{};if(!g&&!H[id])return;cur=id;
   $('dtop').style.cssText=g?col(g):'--c:var(--peach)';$('dt').textContent=g?.title||s.title;
@@ -251,7 +253,7 @@ function open(id){
   const extra=g?.added?'<p class="note">Added in the app. It goes into your spreadsheet at the next daily sync.</p>':'';
   const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide'],...(Array.isArray(g.more)?g.more:[]).map(m=>[m[1],m[0]])].filter(a=>/^https:\/\//.test(a[0]||'')):[];
   const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
-  $('body').innerHTML=extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(a=>`<a href="${esc(a[0])}" target="_blank" rel="noopener"${a[1].length>18?' class="sm"':''}>${esc(a[1])}</a>`).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
+  $('body').innerHTML=extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
   `<div class="seg" role="group" aria-label="Progress"><i></i>${[['','Not started'],['playing','Playing'],['done','Finished']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
   <div class="f"><button class="tick" data-k="plat">Platinum</button><button class="tick" data-k="full">100%</button></div>
   <div id="fin" hidden><button id="del" class="big">Delete from the app</button><p class="soft" style="font-size:calc(14px*var(--ts));padding-top:8px">You can bring it back at the bottom of All Games. Your spreadsheet stays as it is.</p></div>
