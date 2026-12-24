@@ -160,6 +160,9 @@ dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::be
 .seg button[aria-pressed=true]{color:var(--peach)}
 .tick[aria-pressed=true]{background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy)}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{position:relative;justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:46px;max-width:100%;padding:0 14px 0 16px;border-radius:23px;background:var(--pane);box-shadow:var(--edge);font-weight:650}.stat::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}.stat svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--peach);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.stat select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px}.stat:focus-within{outline:2px solid var(--peach);outline-offset:2px}.stat:has(select:disabled){opacity:.6}
+dialog:has(.stat) .top p::before{display:none}
+#sent{font-size:calc(14px*var(--ts));line-height:1.35;color:var(--soft);margin-top:-8px}#sent:empty{display:none}
 .facts{text-align:center;font-weight:700;line-height:1.3}label.nl{font-size:calc(16px*var(--ts));font-weight:700}
 label{font-size:calc(14px*var(--ts));font-weight:600;display:block}
 select{-webkit-appearance:none;appearance:none;color:var(--ink)}dialog option{color:#0b2a5b;background:#fff}dialog input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
@@ -185,11 +188,11 @@ const MON=['January','February','March','April','May','June','July','August','Se
 const PLAN={bought:'Bought',buy:'Buy',rent:'Rent',wait:'Waiting',open:'Undecided'};
 const TABS=['next','games','news'];
 const ROUGH=y=>['???',...[y,y+1].flatMap(n=>['Early '+n,'Spring '+n,'Summer '+n,'Fall '+n,''+n]),''+(y+2)];
-const PLANS=['???','Bought','Buy Myself','Rent','Wait for Gameplay','Wait for Price','Wait for Sale','PowerPyx'];
+let PLANS=['Bought','Buy Myself','Rent','Rent/PowerPyx','PowerPyx','PowerPyx/Wait for Sale','Wait for Gameplay','Wait for Price','Wait for Price and Trophy List','Wait for Sale','???'],P={},Y={};
 let upd=0,SET={},lastGone='',toastT=0,B=[],News=[],A={},G=[],H={},tab='next',flt='all',q='',cur=null,ready=false,db=null,local=false;
-const SITE=/\.github\.io$/.test(location.hostname)?`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/added.json`:'',KEY='games-list-',box={get:k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
+const SITE=/\.github\.io$/.test(location.hostname)?`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/`:'',KEY='games-list-',box={get:k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
 const fit=()=>{const d=document.documentElement,on=navigator.standalone||matchMedia('(display-mode:standalone)').matches,g=on&&matchMedia('(orientation:portrait)').matches?Math.round(screen.height-d.clientHeight):0;const ok=g>=0&&g<=100,p=ok&&on&&matchMedia('(orientation:portrait)').matches;d.style.setProperty('--full',p?screen.height+'px':'100%')};
-const ob=x=>!!x&&typeof x==='object'&&!Array.isArray(x);SET=ob(box.get('set'))?box.get('set'):{};look(SET);matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>look(SET));
+const ob=x=>!!x&&typeof x==='object'&&!Array.isArray(x);SET=ob(box.get('set'))?box.get('set'):{};look(SET);P=ob(box.get('plans'))?box.get('plans'):{};matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>look(SET));
 fit();addEventListener('resize',fit);addEventListener('pageshow',()=>{fit();setTimeout(fit,400)});
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const plan=p=>/^bought/i.test(p)?'bought':/buy/i.test(p)?'buy':/^rent/i.test(p)?'rent':/^(wait|decide)/i.test(p)?'wait':'open';
@@ -237,7 +240,7 @@ function drawGone(){ // deleted games, and what the saving has to say
   $('gone').hidden=!X.length;$('gn').textContent=`Deleted from the app (${X.length})`;$('gl').innerHTML=X.map(([id,h])=>`<div class="back"><span>${esc(h.title||'Untitled')}</span><button class="tick" data-back="${esc(id)}" aria-label="Bring back ${esc(h.title)}">Bring back</button></div>`).join('');
   if(ready&&!SITE){$('msg').textContent=local?'Saved on this device only.':'';$('msg').hidden=!local}else if(ready&&$('msg').dataset.k==null)$('msg').hidden=true;
 }
-const mix=()=>{G=[...B,...Object.entries(A).filter(([id])=>!B.some(g=>g.id===id)).map(([id,a])=>({kind:'Trailer',...a,title:String(a.title||'Untitled'),date:String(a.date||'???'),id,added:true}))];G=G.filter(g=>!H[g.id]?.gone);G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
+const mix=()=>{G=[...B.map(g=>P[g.id]?{...g,plan:P[g.id].plan}:g),...Object.entries(A).filter(([id])=>!B.some(g=>g.id===id)).map(([id,a])=>({kind:'Trailer',...a,title:String(a.title||'Untitled'),date:String(a.date||'???'),id,added:true}))];G=G.filter(g=>!H[g.id]?.gone);G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
 const cv=document.createElement('canvas').getContext('2d');
 function line(){for(const e of document.querySelectorAll('.tt,#ht,#hn,#hd,.head h2,#list h3,#feed h3')){const t=e.textContent.trim()[0],f=getComputedStyle(e);if(!t)continue;cv.font=`${f.fontWeight} ${f.fontSize} ${f.fontFamily}`;const l=-cv.measureText(t).actualBoundingBoxLeft;if(isFinite(l))e.style.marginLeft=((e.closest('#hero')?0:4)+1.5-l).toFixed(2)+'px'}}
 const draw=()=>{mix();$('new').disabled=!ready;drawNext();drawGames();drawNews();drawGone();line()};
@@ -248,14 +251,20 @@ function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!=
 
 const ICON={play:'<path class="p" d="M8 5.500v13l10.500-6.500z"/>',book:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.400"/>',bag:'<path d="M5.500 8.500h13l1 11.500h-15zM8.800 8.500V7a3.200 3.200 0 0 1 6.400 0v1.500"/>'};
 const chip=([u,t])=>{const k=/^https:\/\/((www|store)\.)?playstation\.com/.test(u)?'bag':/youtu\.?be/.test(u)?'play':'book',n=t.replace(/^(Guide|Video): /,'');return `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(n[0].toUpperCase()+n.slice(1))}</span></a>`};
+const sentText=id=>!P[id]||A[id]?'':!SITE||box.get('key')?'Changed here. It goes into your spreadsheet at the next sync.':'Changed here. Connect your spreadsheet in Settings to send it.';
+function replan(id,v){const g=G.find(x=>x.id===id);if(!g||v===(g.plan||'???'))return;
+  if(A[id]){A={...A,[id]:{...A[id],plan:v}};box.set('added',A);box.set('owed',1);if(db)db.doc('added/'+id).set(A[id]).catch(()=>{})}
+  P={...P,[id]:{plan:v,was:[...(P[id]?[...P[id].was,P[id].plan]:[g.plan||'???'])].slice(-12),title:g.title,at:new Date().toISOString()}};
+  box.set('plans',P);box.set('owedp',1);draw();const n=G.find(x=>x.id===id);$('body').querySelector('.stat').style.cssText=col(n);$('sp').textContent=planText(n);$('sent').textContent=sentText(id);setTimeout(send,0)}
 function open(id){
   const g=G.find(x=>x.id===id),s=H[id]||{};if(!g&&!H[id])return;cur=id;
   $('dtop').style.cssText=g?col(g):'--c:var(--peach)';$('dt').textContent=g?.title||s.title;
-  const l=g?left(g):null;$('dp').textContent=g?[dateText(g)+(l>0&&!g.warn?` (${l} ${l===1?'day':'days'})`:''),planText(g)].join(' · '):'Added by you';
-  const extra=g?.added?'<p class="note">Added in the app. It goes into your spreadsheet at the next daily sync.</p>':'';
+  const l=g?left(g):null;$('dp').textContent=g?dateText(g)+(l>0&&!g.warn?` (${l} ${l===1?'day':'days'})`:''):'Added by you';
+  const extra=g?.added?'<p class="note">Added in the app. It goes into your spreadsheet at the next sync.</p>':'';
   const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide'],...(Array.isArray(g.more)?g.more:[]).map(m=>[m[1],m[0]])].filter(a=>/^https:\/\//.test(a[0]||'')):[];
   const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
-  $('body').innerHTML=extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
+  const st=g?`<div class="stat" style="${col(g)}"><span id="sp">${esc(planText(g))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14.500l4 4 4-4"/></svg><select id="pl" aria-label="Status">${[...new Set([...PLANS,g.plan||'???'])].map(o=>`<option value="${esc(o)}"${o===(g.plan||'???')?' selected':''}>${o==='???'?'Undecided':esc(o)}</option>`).join('')}</select></div><p id="sent" role="status">${sentText(id)}</p>`:'';
+  $('body').innerHTML=st+extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
   `<div class="seg" role="group" aria-label="Progress"><i></i>${[['','Not started'],['playing','Playing'],['done','Finished']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
   <div class="f"><button class="tick" data-k="plat">Platinum</button><button class="tick" data-k="full">100%</button></div>
   <div id="fin" hidden><button id="del" class="big">Delete from the app</button><p class="soft" style="font-size:calc(14px*var(--ts));padding-top:8px">You can bring it back at the bottom of All Games. Your spreadsheet stays as it is.</p></div>
@@ -265,9 +274,9 @@ function open(id){
 }
 function form(id){ // a new game for the list, or an edit of one that was added here
   const a=A[id]||{},m=/^(\w+) (\d+), (\d{4})$/.exec(a.date||''),iso=m?`${m[3]}-${String(MON.indexOf(m[1])+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`:'';
-  const opt=(L,v)=>[...new Set([...L,v].filter(Boolean))].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${o==='???'?'Not known yet':esc(o)}</option>`).join('');
+  const opt=(L,v,und='Not known yet')=>[...new Set([...L,v].filter(Boolean))].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${o==='???'?und:esc(o)}</option>`).join('');
   cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New game';$('dp').textContent=id?a.title:'Goes straight into your list';
-  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label><label class="day">Exact date<b><input id="fd" type="date" value="${iso}"><span id="fs"></span></b></label><label>Or roughly<select id="fr">${opt(ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),m?'???':a.date||'???')}</select></label><label>Plan<select id="fp">${opt(PLANS,a.plan||'???')}</select></label><label>Trailer link<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
+  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label><label class="day">Exact date<b><input id="fd" type="date" value="${iso}"><span id="fs"></span></b></label><label>Or roughly<select id="fr">${opt(ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),m?'???':a.date||'???')}</select></label><label>Status<select id="fp">${opt(PLANS,a.plan||'???','Undecided')}</select></label><label>Trailer link<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
   dayText();$('fn').value=a.title||'';$('fv').value=a.video||'';$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
 const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date'};
 const slug=t=>t.replace(/[’']/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'game-'+Date.now();
@@ -282,7 +291,7 @@ function marks(){const s=H[cur]||{};if($('fin'))$('fin').hidden=!(s.plat||s.full
   $('body').querySelector('.seg')?.style.setProperty('--p',['','playing','done'].indexOf(s.state||''));
   $('body').querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',(s.state||'')===b.dataset.s));
   $('body').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!s[b.dataset.k]));
-  $('body').querySelectorAll('button,input,textarea').forEach(e=>e.disabled=!ready)}
+  $('body').querySelectorAll('button,input,textarea,select').forEach(e=>e.disabled=!ready)}
 
 /* saving: 1 document for each game, 1 write at a time */
 const timers={},busy={};
@@ -295,15 +304,18 @@ async function write(id){if(busy[id]){busy[id]=2;return}busy[id]=1;
 /* added.json in the repository is the letter box: this phone writes it, the daily sync reads it */
 let sending=0;const keepAdded=()=>{box.set('added',A);if(SITE){box.set('owed',1);setTimeout(send,0)}};
 const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+async function put(name,obj,h,m){const r=await fetch(SITE+name+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok&&r.status!==404)throw r.status;
+  const w=await fetch(SITE+name,{method:'PUT',headers:h,body:JSON.stringify({message:m,content:b64(JSON.stringify(obj,null,1)),sha:r.ok?(await r.json()).sha:undefined})});if(!w.ok)throw w.status}
 async function send(){
   if(!SITE||!ready)return;const k=box.get('key');
   for(const id in A)if(B.some(g=>g.id===id)){delete A[id];box.set('owed',1)}box.set('added',A); // it is in the spreadsheet now
-  if(!box.get('owed')){tell('');return}if(!k){tell('key');return}if(sending)return;sending=1;box.set('owed',0);
-  try{const h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'},r=await fetch(SITE+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok&&r.status!==404)throw r.status;
-    const w=await fetch(SITE,{method:'PUT',headers:h,body:JSON.stringify({message:'Games added on the phone',content:b64(JSON.stringify(A,null,1)),sha:r.ok?(await r.json()).sha:undefined})});if(!w.ok)throw w.status;tell('')}
-  catch(e){box.set('owed',1);tell(e===401||e===403||e===404?'bad':'net')}
-  sending=0;if(box.get('owed')===1&&$('msg').dataset.k==='')send()}
-function tell(k){const M={key:'New games are saved on this phone. Connect it once to send them to your spreadsheet.',bad:'GitHub did not accept your key. Connect again with a new one.',net:'Your new games are waiting for a connection.'},m=$('msg');m.dataset.k=k;m.hidden=!k;m.innerHTML=k?esc(M[k])+(k==='net'?'':' <button id="link" class="tick">Connect</button>'):''}
+  if(!box.get('owed')&&!box.get('owedp')){tell('');return}if(!k){tell('key');return}if(sending)return;sending=1;
+  const h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};let f='';
+  try{for(const [o,n,x,m] of [['owed','added.json',()=>A,'Games added on the phone'],['owedp','plans.json',()=>P,'Status changed on the phone']])if(box.get(o)){f=o;box.set(o,0);await put(n,x(),h,m)}tell('')}
+  catch(e){box.set(f,1);tell(e===401||e===403||e===404?'bad':'net')}
+  sending=0;if((box.get('owed')||box.get('owedp'))&&$('msg').dataset.k==='')send()}
+const settle=()=>{for(const id in P)if(Y.done?.[id]===P[id].at){delete P[id]}box.set('plans',P);if(Array.isArray(Y.plans)&&Y.plans.length>2)PLANS=Y.plans}; // the spreadsheet has it
+function tell(k){const M={key:'Your changes are saved on this phone. Connect it once to send them to your spreadsheet.',bad:'GitHub did not accept your key. Connect again with a new one.',net:'Your changes are waiting for a connection.'},m=$('msg');m.dataset.k=k;m.hidden=!k;m.innerHTML=k?esc(M[k])+(k==='net'?'':' <button id="link" class="tick">Connect</button>'):''}
 function linkForm(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Connect to your spreadsheet';$('dp').textContent='Only once on this phone';
   $('body').innerHTML='<label>Your GitHub key<input id="gk" type="password" autocomplete="off" placeholder="github_pat_…"></label><p class="soft" style="font-size:calc(14px*var(--ts))">It is the long code in the file github-token, on your Mac in Desktop › Apps › Games List. Copy it there and paste it here. It stays on this phone and is sent only to GitHub.</p><p id="fe" role="alert"></p><button id="gok" class="big">Connect</button>';if(!$('dlg').open)$('dlg').showModal();$('gk').focus()}
 const HUES={blue:['Blue','#2c5cab','#061a3e'],plum:['Plum','#6b3592','#321545'],wine:['Wine','#93345f','#45152e'],forest:['Forest','#2b785a','#103628'],graphite:['Graphite','#525c6d','#23272f']},OPT={size:['s','','l','xl'],theme:['auto','light',''],tab:['','games','news']};
@@ -312,7 +324,7 @@ function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').
   seg=(o,t,L)=>`<div class="set"><b>${t}</b><div class="seg" data-opt="${o}" role="group" aria-label="${t}" style="--n:${L.length}"><i></i>${L.map((x,i)=>`<button data-v="${OPT[o][i]}"${x[1]?` class="${x[1]}" aria-label="${x[0]}"`:''}>${x[1]?'A':x[0]}</button>`).join('')}</div></div>`;
   $('body').innerHTML=`<h3 class="sh">Look</h3><div class="pane">${seg('size','Text size',[['Small','a1'],['Default','a2'],['Large','a3'],['Extra large','a4']])}${seg('theme','Theme',[['Auto'],['Light'],['Dark']])}<div class="set"><b>Color<span id="hue"></span></b><div class="hues" role="group" aria-label="Color">${Object.entries(HUES).map(([h,v])=>`<button data-hue-pick="${h}" aria-label="${v[0]}" style="--a:${v[1]};--b:${v[2]}"></button>`).join('')}</div></div>${sw('solid','Solid panels','Less see-through, easier to read')}</div>
   <h3 class="sh">Use</h3><div class="pane">${seg('tab','Open the app on',[['Next'],['All Games'],['News']])}${sw('mine','Count down to my games only','Skips games you are waiting on or have not decided about')}${sw('norumor','Hide rumors in News','Shows official and confirmed news only')}</div>
-  <h3 class="sh">Your data</h3><div class="pane">${SITE?go('link','Spreadsheet',k?'Connected. New games go in at the daily sync.':'Not connected yet. New games stay on this phone.',k?'Change key':'Connect'):''}${go('bk','Back up','Notes, progress, deleted games and these settings','Save')}${go('rs','Restore','From a backup file','Choose')}${go('rl','App version','Gets the latest app and list','Refresh')}</div><p id="fe" role="status"></p><input id="rf" type="file" accept="application/json,.json" hidden>`;
+  <h3 class="sh">Your data</h3><div class="pane">${SITE?go('link','Spreadsheet',k?'Connected. New games and status changes go in at the next sync.':'Not connected yet. Your changes stay on this phone.',k?'Change key':'Connect'):''}${go('bk','Back up','Notes, progress, deleted games and these settings','Save')}${go('rs','Restore','From a backup file','Choose')}${go('rl','App version','Gets the latest app and list','Refresh')}</div><p id="fe" role="status"></p><input id="rf" type="file" accept="application/json,.json" hidden>`;
   picks();if(!$('dlg').open)$('dlg').showModal()}
 function picks(){$('body').querySelectorAll('.seg[data-opt]').forEach(n=>{const i=Math.max(0,OPT[n.dataset.opt].indexOf(SET[n.dataset.opt]||''));n.style.setProperty('--p',i);n.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))});
   const h=HUES[SET.hue]?SET.hue:'blue';$('hue').textContent=HUES[h][0];$('body').querySelectorAll('[data-hue-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.huePick===h))}
@@ -352,12 +364,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='bk')backup();
   else if(b.id==='rs')$('rf').click();
   else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
-  else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);$('dlg').close();send()}
+  else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);if(Object.keys(P).length)box.set('owedp',1);$('dlg').close();send()}
   else if(b.id==='ed')form(cur);
   else if(b.id==='fok')addGame(b);
   else if(b.id==='rm'){if(b.dataset.sure){const id=cur,mine=id in A,had=id in H;clearTimeout(timers[id]);delete timers[id];delete H[id];const {[id]:_,...rest}=A;A=rest;$('dlg').close();mix();draw();if(local){box.set('hunt',H);keepAdded()}else Promise.all([had&&db.doc('hunt/'+id).delete(),mine&&db.doc('added/'+id).delete()]).catch(()=>{$('msg').hidden=false;$('msg').textContent='The game was not removed. Try again.'})}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
 });
-document.addEventListener('change',e=>{if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='fd')dayText();
   else if(t.id==='q'){q=t.value;drawGames()}
@@ -403,7 +415,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',[...G,...Object.ent
 
 const fresh=async()=>{try{const r=await fetch('games.json',{cache:'no-store'});if(r.ok){upd=Date.parse(r.headers.get('last-modified'))||upd;B=await r.json();await news();mix();draw();send()}}catch{}};
 if(SITE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-const news=async()=>{try{const r=await fetch('news.json',{cache:'no-cache'});if(r.ok)News=await r.json()}catch{}};
+const news=async()=>{try{const r=await fetch('news.json',{cache:'no-cache'});if(r.ok)News=await r.json()}catch{}try{const r=await fetch('synced.json',{cache:'no-cache'});if(r.ok){Y=await r.json();settle()}}catch{}};
 const start=async st=>{
   if(st?.q){q=st.q;$('q').value=q}if(st?.flt)flt=st.flt;go(st?.tab||location.hash.slice(1)||SET.tab);mark();
   try{const r=await fetch('games.json',{cache:'no-cache'});if(!r.ok)throw 0;upd=Date.parse(r.headers.get('last-modified'))||0;B=await r.json()}catch{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
