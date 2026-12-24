@@ -25,7 +25,7 @@ try{look(JSON.parse(localStorage.getItem('games-list-set'))||{})}catch{look({})}
 --edge:inset 0 1.2px .5px #ffffffc4,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 -1.2px .5px #ffffff80,inset 0 0 16px #ffffff14;--pane:linear-gradient(155deg,#ffffff24,#ffffff08 38%,#ffffff05 62%,#ffffff17);
 --bar:linear-gradient(165deg,#ffffff30,#ffffff0a 45%,#ffffff1f);--bartint:color-mix(in srgb,var(--T) 20%,transparent);--rim:inset 0 1.5px 1px #fff,inset 0 -1.5px 1px #ffffffb3;
 --bub:linear-gradient(165deg,#ffffff5c,#ffffff1a 45%,#ffffff38);--bubs:inset 0 1.5px 1px #ffffffb3,inset 0 -1.5px 1px #ffffff59,0 4px 12px #020c224d;
---sheet:color-mix(in srgb,var(--T) 60%,transparent);--sheetg:linear-gradient(165deg,#ffffff30,#ffffff08 38%,#ffffff12);--sheets:inset 0 1.2px .5px #ffffffc4,inset 0 -1.2px .5px #ffffff8c,inset 1px 0 .5px #ffffff57,inset -1px 0 .5px #ffffff33,inset 0 0 16px #ffffff14;--tile:linear-gradient(160deg,#ffffff3d,#ffffff24);--tiles:inset 0 1.2px .5px #ffffffa6,inset 1px 0 .5px #ffffff4d,inset -1px 0 .5px #ffffff33,inset 0 -1.2px .5px #ffffff80,0 6px 16px color-mix(in srgb,var(--shade) 45%,transparent);--toast:var(--g2);--solid:color-mix(in srgb,var(--T) 55%,var(--g2))}
+--sheet:color-mix(in srgb,var(--T) 60%,transparent);--sheetg:linear-gradient(165deg,#ffffff30,#ffffff08 38%,#ffffff12);--sheets:inset 0 1.2px .5px #ffffffc4,inset 0 -1.2px .5px #ffffffa6,inset 1.2px 0 .5px #ffffff73,inset -1.2px 0 .5px #ffffff73,inset 0 0 16px #ffffff14;--tile:linear-gradient(160deg,#ffffff3d,#ffffff24);--tiles:inset 0 1.2px .5px #ffffffa6,inset 1px 0 .5px #ffffff4d,inset -1px 0 .5px #ffffff33,inset 0 -1.2px .5px #ffffff80,0 6px 16px color-mix(in srgb,var(--shade) 45%,transparent);--toast:var(--g2);--solid:color-mix(in srgb,var(--T) 55%,var(--g2))}
 [data-hue=plum]{--T:#321545;--D:#1a0925;--S:#200c2d;--g1:#6b3592;--g2:#4d226b;--g3:#5a2a86b3;--g4:#6a2a6fa6;--g5:#4d226b;--soft:#ddd0ea;--dark:#321545;--shade:#12051b}
 [data-hue=wine]{--T:#45152e;--D:#220815;--S:#2b0c1c;--g1:#93345f;--g2:#6b2146;--g3:#7f2a4fb3;--g4:#6f2a5ca6;--g5:#6b2146;--soft:#f0d3df;--dark:#45152e;--shade:#1b050f}
 [data-hue=forest]{--T:#103628;--D:#061a13;--S:#08211a;--g1:#2b785a;--g2:#1b5540;--g3:#24695fb3;--g4:#2a6a45a6;--g5:#1b5540;--soft:#cbe5da;--dark:#103628;--shade:#03120c}
@@ -143,9 +143,8 @@ background:var(--bub);box-shadow:var(--bubs)}
 nav.drag #bub{--sx:1.14;--sy:1.2;transition:transform .12s ease-out}
 dialog{border:0;margin:auto auto 0;width:100%;max-width:640px;max-height:90%;border-radius:38px 38px 0 0;padding:0;color:var(--ink);overflow-y:auto;overscroll-behavior:contain;
 background:var(--sheetg);background-color:var(--sheet);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:var(--sheets),0 -10px 50px color-mix(in srgb,var(--shade) calc(70%*var(--sk,1)),transparent)}
-@media (display-mode:standalone) and (orientation:portrait) and (max-width:480px){dialog{border-radius:38px 38px 54px 54px}}@media (display-mode:standalone) and (orientation:portrait) and (min-width:400px) and (max-width:480px){dialog{border-radius:38px 38px 61px 61px}}
-dialog[open]{animation:up .42s cubic-bezier(.25,1.2,.4,1)}@keyframes up{from{transform:translateY(100%)}}
-dialog::backdrop{background:color-mix(in srgb,var(--shade) 34%,transparent)}
+dialog[open]{animation:up .42s cubic-bezier(.25,1.2,.4,1)}@keyframes up{from{transform:translateY(calc(100% + 10px))}}
+dialog::backdrop{background:color-mix(in srgb,var(--shade) 42%,transparent);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 dialog .top{padding:32px 22px 4px;position:relative}
 #x{position:absolute;top:0;left:50%;width:120px;height:26px;margin-left:-60px;padding:0}#x,#x:focus,#x:focus-visible,dialog:focus,dialog:focus-visible{outline:none}#x:focus-visible::before{background:var(--ink)}#x::before{content:"";position:absolute;top:9px;left:40px;width:40px;height:5px;border-radius:3px;background:var(--grip)}
 dialog .top h2{font-size:calc(29px*var(--ts));line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
@@ -172,6 +171,8 @@ dialog input,select,textarea{width:100%;height:52px;border:1px solid var(--field
 textarea{display:block;height:88px;padding:12px 14px;font-size:calc(16px*var(--ts));font-weight:400;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
 dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0 0 0 1px #fec39480;border-radius:18px;padding:12px 16px;font-size:calc(15px*var(--ts))}
 #rm{min-height:44px;color:var(--danger);font-weight:650;justify-self:start}
+@media (display-mode:standalone) and (orientation:portrait) and (max-width:480px){dialog{width:calc(100% - 14px);margin-bottom:7px;border-radius:38px 38px 47px 47px}dialog .top{padding-left:17px;padding-right:17px}#body{padding-left:17px;padding-right:17px;padding-bottom:calc(17px + env(safe-area-inset-bottom,0px)*.7)}}
+@media (display-mode:standalone) and (orientation:portrait) and (min-width:400px) and (max-width:480px){dialog{border-radius:38px 38px 55px 55px}}
 @media (prefers-reduced-transparency:reduce){nav,dialog{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <div id="dock"><nav aria-label="Sections" id="nav"><span id="bub"></span>
