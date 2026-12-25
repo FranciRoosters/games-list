@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Games List</title>
+<title>Games to Play</title>
 <meta name="claude:search" content="A phone app for a PS5 games wishlist. It counts down to the next release, lists the upcoming games in date order, lists every game with search and filters, and lets you add new games, note your progress in each one, and delete the finished ones. Navy blue glass panels, a floating tab bar with a sliding bubble and a large peach countdown. Also called a game backlog, release calendar or trophy tracker.">
 <meta name="theme-color" content="#04112b">
-<meta name="apple-mobile-web-app-title" content="Games List">
+<meta name="apple-mobile-web-app-title" content="Games to Play">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
@@ -321,7 +321,7 @@ function tell(k){const M={key:'Your changes are saved on this phone. Connect it 
 function linkForm(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Connect to your spreadsheet';$('dp').textContent='Only once on this phone';
   $('body').innerHTML='<label>Your GitHub key<input id="gk" type="password" autocomplete="off" placeholder="github_pat_…"></label><p class="soft" style="font-size:calc(14px*var(--ts))">It is the long code in the file github-token, on your Mac in Desktop › Apps › Games List. Copy it there and paste it here. It stays on this phone and is sent only to GitHub.</p><p id="fe" role="alert"></p><button id="gok" class="big">Connect</button>';if(!$('dlg').open)$('dlg').showModal();$('gk').focus()}
 const HUES={blue:['Blue','#2c5cab','#061a3e'],plum:['Plum','#6b3592','#321545'],wine:['Wine','#93345f','#45152e'],forest:['Forest','#2b785a','#103628'],graphite:['Graphite','#525c6d','#23272f']},OPT={size:['s','','l','xl'],theme:['auto','light',''],tab:['','games','news']};
-function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Settings';$('dp').textContent=upd?'List updated '+US.format(upd-new Date(upd).getTimezoneOffset()*6e4).replace(/^\w+, /,'')+', '+new Date(upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Games List';
+function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Settings';$('dp').textContent=upd?'List updated '+US.format(upd-new Date(upd).getTimezoneOffset()*6e4).replace(/^\w+, /,'')+', '+new Date(upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Games to Play';
   const sw=(k,t,d)=>`<button class="opt" role="switch" aria-checked="${!!SET[k]}" data-set="${k}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`,go=(id,t,d,b)=>`<div class="opt"><span><b>${t}</b><small>${d}</small></span><button id="${id}" class="tick">${b}</button></div>`,k=!!box.get('key'),
   seg=(o,t,L)=>`<div class="set"><b>${t}</b><div class="seg" data-opt="${o}" role="group" aria-label="${t}" style="--n:${L.length}"><i></i>${L.map((x,i)=>`<button data-v="${OPT[o][i]}"${x[1]?` class="${x[1]}" aria-label="${x[0]}"`:''}>${x[1]?'A':x[0]}</button>`).join('')}</div></div>`;
   $('body').innerHTML=`<h3 class="sh">Look</h3><div class="pane">${seg('size','Text size',[['Small','a1'],['Default','a2'],['Large','a3'],['Extra large','a4']])}${seg('theme','Theme',[['Auto'],['Light'],['Dark']])}<div class="set"><b>Color<span id="hue"></span></b><div class="hues" role="group" aria-label="Color">${Object.entries(HUES).map(([h,v])=>`<button data-hue-pick="${h}" aria-label="${v[0]}" style="--a:${v[1]};--b:${v[2]}"></button>`).join('')}</div></div>${sw('solid','Solid panels','Less see-through, easier to read')}</div>
@@ -331,12 +331,12 @@ function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').
 function picks(){$('body').querySelectorAll('.seg[data-opt]').forEach(n=>{const i=Math.max(0,OPT[n.dataset.opt].indexOf(SET[n.dataset.opt]||''));n.style.setProperty('--p',i);n.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))});
   const h=HUES[SET.hue]?SET.hue:'blue';$('hue').textContent=HUES[h][0];$('body').querySelectorAll('[data-hue-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.huePick===h))}
 function prefer(k,v){SET={...SET,[k]:v};box.set('set',SET);look(SET);draw();if($('hue'))picks()}
-async function backup(){const f=new File([JSON.stringify({app:'games-list',saved:new Date().toISOString(),hunt:H,added:A,set:SET})],'Games List backup '+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});
+async function backup(){const f=new File([JSON.stringify({app:'games-list',saved:new Date().toISOString(),hunt:H,added:A,set:SET})],'Games to Play backup '+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});
   try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 async function restore(f){try{const d=JSON.parse(await f.text());if(d.app!=='games-list'||!ob(d.hunt))throw 0;
     H={...H,...d.hunt};A={...(ob(d.added)?d.added:{}),...A};SET=ob(d.set)?d.set:SET;box.set('hunt',H);box.set('set',SET);look(SET);keepAdded();draw();settings();$('fe').textContent='Your backup is back.'}
-  catch{$('fe').textContent='That file is not a Games List backup.'}}
+  catch{$('fe').textContent='That file is not a Games to Play backup.'}}
 async function connect(){
   try{db=await window.claude?.use?.('db')}catch{}
   if(!db){local=true;try{H=box.get('hunt')||{};A=box.get('added')||{};mix()}catch{}ready=true;draw();if(SITE)send();return}
@@ -365,7 +365,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.set){prefer(d.set,!SET[d.set]);b.setAttribute('aria-checked',!!SET[d.set])}
   else if(b.id==='bk')backup();
   else if(b.id==='rs')$('rf').click();
-  else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
+  else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>fetch('./',{cache:'no-cache'})).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
   else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);if(Object.keys(P).length)box.set('owedp',1);$('dlg').close();send()}
   else if(b.id==='ed')form(cur);
   else if(b.id==='fok')addGame(b);
@@ -415,13 +415,19 @@ addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab)go(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.length){draw();if(SITE)fresh()}});
 addEventListener('claude:export',e=>e.detail.setRows('#list',[...G,...Object.entries(H).filter(([id,h])=>h.gone).map(([id,h])=>({id,title:h.title,date:'',plan:'Deleted from the app'}))].map(g=>({Game:g.title,Date:g.date,Plan:planText(g),Trailer:g.video||'',Store:g.store||'',Guide:g.guide||'',Progress:H[g.id]?.state||'',Notes:H[g.id]?.note||''}))));
 
-const fresh=async()=>{try{const r=await fetch('games.json',{cache:'no-store'});if(r.ok){upd=Date.parse(r.headers.get('last-modified'))||upd;B=await r.json();await news();mix();draw();send()}}catch{}};
+/* the list opens from the copy kept on this phone; the newest one is fetched after that and drawn only if it differs */
+const keep=box.get('last'),kept=ob(keep)&&Array.isArray(keep.B)&&keep.B.length>0;let seen='';
+const take=(b,n,y)=>{if(b)B=b;if(n)News=n;if(y){Y=y;settle()}const t=JSON.stringify([B,News,Y]),d=t!==seen;seen=t;return d};
+const load=async c=>{const f=async n=>{try{const r=await fetch(n,{cache:c});if(!r.ok)return null;const j=await r.json();return [j,Date.parse(r.headers.get('last-modified'))||0]}catch{return null}};
+  const [b,n,y]=await Promise.all(['games.json','news.json','synced.json'].map(f)),ok=b&&Array.isArray(b[0]);if(ok)upd=b[1]||upd;
+  const d=take(ok&&b[0],n&&Array.isArray(n[0])&&n[0],ok&&y&&ob(y[0])&&y[0]);if(ok)box.set('last',{B,News,Y,upd});return {ok,d}};
+const fresh=async()=>{const {ok,d}=await load('no-store');if(d)draw();if(ok)send()};
 if(SITE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-const news=async()=>{try{const r=await fetch('news.json',{cache:'no-cache'});if(r.ok)News=await r.json()}catch{}try{const r=await fetch('synced.json',{cache:'no-cache'});if(r.ok){Y=await r.json();settle()}}catch{}};
 const start=async st=>{
   if(st?.q){q=st.q;$('q').value=q}if(st?.flt)flt=st.flt;go(st?.tab||location.hash.slice(1)||SET.tab);mark();
-  try{const r=await fetch('games.json',{cache:'no-cache'});if(!r.ok)throw 0;upd=Date.parse(r.headers.get('last-modified'))||0;B=await r.json()}catch{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
-  await news();mix();draw();connect()};
+  if(kept){upd=keep.upd||0;take(keep.B,Array.isArray(keep.News)&&keep.News,ob(keep.Y)&&keep.Y);await connect();fresh();return}
+  if(!(await load('no-cache')).ok&&!B.length){$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
+  connect()};
 window.claude?.hot?.snapshot(()=>({tab,flt,q}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
