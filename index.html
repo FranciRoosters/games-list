@@ -130,16 +130,22 @@ dialog input:focus-visible,dialog textarea:focus-visible,select:focus-visible{ou
 </main>
 
 <style>
-#dock{position:absolute;z-index:5;left:50%;bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px));width:min(calc(100% - 32px),470px);transform:translateX(-50%);display:flex;gap:10px}
+#dock{position:absolute;z-index:5;left:50%;bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 12px));width:min(calc(100% - 32px),470px);transform:translateX(-50%);display:flex;justify-content:space-between;pointer-events:none}#dock>*{pointer-events:auto}
 #new{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;transition:transform .35s cubic-bezier(.25,1.6,.45,1);background:var(--bar);background-color:var(--bartint);-webkit-backdrop-filter:blur(7px) saturate(1.25);backdrop-filter:blur(7px) saturate(1.25);color:var(--peach);box-shadow:var(--rim),0 14px 34px color-mix(in srgb,var(--shade) calc(40%*var(--sk,1)),transparent)}#new:active{transform:scale(1.14)}#new:disabled{opacity:.6}
 #new svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-nav{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border-radius:36px;touch-action:none;user-select:none;-webkit-user-select:none;
+nav{position:relative;flex:none;width:calc(100% - 78px);transition:width var(--mo),grid-template-columns var(--mo);--mo:.42s cubic-bezier(.3,1,.35,1);display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border-radius:36px;touch-action:none;user-select:none;-webkit-user-select:none;
 background:var(--bar);background-color:var(--bartint);-webkit-backdrop-filter:blur(7px) saturate(1.25) brightness(1.02);backdrop-filter:blur(7px) saturate(1.25) brightness(1.02);box-shadow:var(--edge),0 14px 34px color-mix(in srgb,var(--shade) calc(50%*var(--sk,1)),transparent)}
-nav button{position:relative;z-index:1;height:58px;white-space:nowrap;font-size:min(calc(13px*var(--ts)),3.7vw,14.5px);font-weight:600;color:var(--ink);display:grid;place-items:center;align-content:center;gap:3px;border-radius:30px}
+nav button{min-width:0;transition:opacity .22s,visibility .42s;position:relative;z-index:1;height:58px;white-space:nowrap;font-size:min(calc(13px*var(--ts)),3.7vw,14.5px);font-weight:600;color:var(--ink);display:grid;place-items:center;align-content:center;gap:3px;border-radius:30px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 nav button[aria-current=page]{color:var(--peach)}
 #bub{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:30px;transform:translateX(calc(var(--p,0)*100%)) scale(var(--sx,1),var(--sy,1));transition:transform .5s cubic-bezier(.25,1.45,.45,1);
 background:var(--bub);box-shadow:var(--bubs)}
+/* scrolling down: the bar shrinks to one round button with the open tab; scrolling up brings it back */
+nav svg{transition:transform var(--mo)}nav button span{transition:opacity .2s .1s}
+nav.morph #bub{transition:transform var(--mo),width var(--mo),opacity .25s}
+nav.min{width:68px;overflow:hidden}nav.min[data-i="0"]{grid-template-columns:1fr 0fr 0fr}nav.min[data-i="1"]{grid-template-columns:0fr 1fr 0fr}nav.min[data-i="2"]{grid-template-columns:0fr 0fr 1fr}
+nav.min button:not([aria-current]){opacity:0;visibility:hidden}nav.min button span{opacity:0;transition:opacity .1s}nav.min svg{transform:translateY(9px) scale(1.12)}
+nav.min #bub{width:calc(100% - 10px);transform:none;opacity:0}
 nav.drag #bub{--sx:1.14;--sy:1.2;transition:transform .12s ease-out}
 dialog{border:0;margin:auto auto 0;width:100%;max-width:640px;max-height:90%;border-radius:38px 38px 0 0;padding:0;color:var(--ink);overflow-y:auto;overscroll-behavior:contain;
 background:var(--sheetg);background-color:var(--sheet);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:var(--sheets),0 -10px 50px color-mix(in srgb,var(--shade) calc(70%*var(--sk,1)),transparent)}
@@ -176,9 +182,9 @@ dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0
 @media (prefers-reduced-transparency:reduce){nav,dialog{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <div id="dock"><nav aria-label="Sections" id="nav"><span id="bub"></span>
-  <button data-tab="next"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Next</button>
-  <button data-tab="games"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.600-.8L23 19l-3.600.8z"/></svg>All Games</button>
-  <button data-tab="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.500 9h6M7.500 12.500h6M7.500 16h3.500"/></svg>News</button>
+  <button data-tab="next"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Next</span></button>
+  <button data-tab="games"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.600-.8L23 19l-3.600.8z"/></svg><span>All Games</span></button>
+  <button data-tab="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.500 9h6M7.500 12.500h6M7.500 16h3.500"/></svg><span>News</span></button>
 </nav><button id="new" aria-label="Add a game to the list"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="dt"><div class="top" id="dtop"><button id="x" aria-label="Close"></button><h2 id="dt"></h2><p id="dp"></p></div><div id="body"></div></dialog>
@@ -248,8 +254,9 @@ function line(){for(const e of document.querySelectorAll('.tt,#ht,#hn,#hd,.head 
 const draw=()=>{mix();$('new').disabled=!ready;drawNext();drawGames();drawNews();drawGone();line()};
 function top0(){const m=$('main');m.style.overflowY='hidden';m.scrollTop=0;void m.offsetHeight;m.style.overflowY='';m.scrollTop=0;scrollTo(0,0)}
 const mark=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
+let morphT=0;function shrink(on){const n=$('nav');if(n.classList.contains('min')===on)return;n.classList.add('morph');n.classList.toggle('min',on);clearTimeout(morphT);morphT=setTimeout(()=>n.classList.remove('morph'),450)}
 function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!==tab;
-  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));top0();$('nav').style.setProperty('--p',TABS.indexOf(tab))}
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));top0();$('nav').dataset.i=TABS.indexOf(tab);shrink(false);$('nav').style.setProperty('--p',TABS.indexOf(tab))}
 
 const ICON={play:'<path class="p" d="M8 5.500v13l10.500-6.500z"/>',book:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.400"/>',bag:'<path d="M5.500 8.500h13l1 11.500h-15zM8.800 8.500V7a3.200 3.200 0 0 1 6.400 0v1.500"/>'};
 const chip=([u,t])=>{const k=/^https:\/\/((www|store)\.)?playstation\.com/.test(u)?'bag':/youtu\.?be/.test(u)?'play':'book',n=t.replace(/^(Guide|Video): /,'');return `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(n[0].toUpperCase()+n.slice(1))}</span></a>`};
@@ -349,7 +356,7 @@ async function connect(){
 }
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=H[cur]||{};
-  if(d.tab){if($('nav').dataset.slid)return;go(d.tab);mark()}
+  if(d.tab){if($('nav').dataset.slid)return;if($('nav').classList.contains('min'))return shrink(false);go(d.tab);mark()}
   else if(d.id)open(d.id);
   else if(d.f){flt=d.f;drawGames();$('chips').querySelector(`[data-f=${flt}]`).focus()}
   else if(b.id==='x')$('dlg').close();
@@ -387,6 +394,11 @@ const end=()=>{if(!o?.on){o=null;return}const [t0,y0]=o.l[0]||[0,0],[t1,y1]=o.l.
   if(!go)return back();d.style.transition='transform .22s ease-in';d.style.transform='translateY(110%)';setTimeout(()=>d.close(),210)};
 d.addEventListener('touchend',end);d.addEventListener('touchcancel',()=>{if(o?.on)back();o=null});
 d.addEventListener('close',()=>{o=null;d.style.transition=d.style.transform=d.style.animation='';d.scrollTop=0})}
+/* the bar follows the scrolling; the bounce at either end does not count */
+{const m=$('main');let from=0;m.addEventListener('scroll',()=>{const max=m.scrollHeight-m.clientHeight,y=Math.max(0,Math.min(max,m.scrollTop)),min=$('nav').classList.contains('min');
+  if(y<=8){from=y;return shrink(false)}
+  if(min?y>from:y<from)from=y; // the furthest point so far in the present direction
+  if(!min&&y-from>24){from=y;shrink(true)}else if(min&&from-y>14){from=y;shrink(false)}},{passive:true})}
 /* swipe the page: the next tab follows the finger, and the bubble with it */
 {const m=$('main'),n=$('nav');let o=null;
 const set=(x,ms)=>{const W=m.clientWidth,a=$(tab),b=o.to&&$(o.to);for(const e of [a,b])if(e)e.style.transition=ms?`transform ${ms}ms cubic-bezier(.22,.9,.3,1)`:'none';a.style.transform=`translateX(${x}px)`;if(b)b.style.transform=`translateX(${x+(o.dir<0?W:-W)}px)`;n.style.setProperty('--p',TABS.indexOf(tab)+(b?-x/W:0))};
@@ -407,7 +419,7 @@ const end=ok=>e=>{if(!on)return;const {n,moved}=on;on=null;n.classList.remove('d
 addEventListener('pointerup',end(true));addEventListener('pointercancel',end(false))}
 /* the bubble: tap a tab, or hold and slide it like a drop */
 {const n=$('nav');let on=null;const at=e=>{const b=n.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-b.left-5)/((b.width-10)/3)-.5))};
-n.addEventListener('pointerdown',e=>{on={x:e.clientX,moved:false};n.classList.add('drag')});
+n.addEventListener('pointerdown',e=>{if(n.classList.contains('min'))return;on={x:e.clientX,moved:false};n.classList.add('drag')});
 addEventListener('pointermove',e=>{if(!on)return;if(Math.abs(e.clientX-on.x)>6)on.moved=true;if(on.moved)n.style.setProperty('--p',at(e))});
 addEventListener('pointerup',e=>{if(!on)return;const m=on.moved;on=null;n.classList.remove('drag');if(m){const t=TABS[Math.round(at(e))];go(t);mark();n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60)}});
 addEventListener('pointercancel',()=>{if(on){on=null;n.classList.remove('drag');n.style.setProperty('--p',TABS.indexOf(tab))}})}
