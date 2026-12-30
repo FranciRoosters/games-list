@@ -173,7 +173,7 @@ dialog:has(.stat) .top p::before{display:none}
 label{font-size:calc(14px*var(--ts));font-weight:600;display:block}
 select{-webkit-appearance:none;appearance:none;color:var(--ink)}dialog option{color:#0b2a5b;background:#fff}dialog input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
 dialog input,select,textarea{width:100%;height:52px;border:1px solid var(--fieldline);border-radius:18px;background:var(--field);padding:0 14px;font-size:calc(18px*var(--ts));font-weight:600;line-height:normal;text-align:left;margin-top:4px}
-.day b{display:block;position:relative;height:52px;margin-top:4px}.day input{display:block;margin:0;color:transparent;-webkit-text-fill-color:transparent}.day input::-webkit-datetime-edit,.day input::-webkit-date-and-time-value{opacity:0}.day input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}.day span{position:absolute;inset:0 15px;display:flex;align-items:center;line-height:1;font-size:calc(18px*var(--ts));font-weight:600;pointer-events:none}
+.day b{display:block;position:relative;height:52px;margin-top:4px}.day input{display:block;margin:0;color:transparent;-webkit-text-fill-color:transparent}.day input::-webkit-datetime-edit,.day input::-webkit-date-and-time-value{opacity:0}.day input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}.day span{position:absolute;inset:0 15px;display:flex;align-items:center;line-height:1;font-size:calc(18px*var(--ts));font-weight:600;pointer-events:none}.day input:disabled{opacity:1;pointer-events:none}.day input:disabled+span{color:var(--soft)}#fc{position:absolute;right:4px;top:4px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}#fc[hidden]{display:none}#fc::before{content:"×";font-size:26px;line-height:1;font-weight:500;color:var(--soft)}
 textarea{display:block;height:88px;padding:12px 14px;font-size:calc(16px*var(--ts));font-weight:400;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
 dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0 0 0 1px #fec39480;border-radius:18px;padding:12px 16px;font-size:calc(15px*var(--ts))}
 #rm{min-height:44px;color:var(--danger);font-weight:650;justify-self:start}
@@ -285,12 +285,15 @@ function form(id){ // a new game for the list, or an edit of one that was added 
   const a=A[id]||{},m=/^(\w+) (\d+), (\d{4})$/.exec(a.date||''),iso=m?`${m[3]}-${String(MON.indexOf(m[1])+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`:'';
   const opt=(L,v,und='Not known yet')=>[...new Set([...L,v].filter(Boolean))].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${o==='???'?und:esc(o)}</option>`).join('');
   cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New game';$('dp').textContent=id?a.title:'Goes straight into your list';
-  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label><label class="day">Exact date<b><input id="fd" type="date" value="${iso}"><span id="fs"></span></b></label><label>Or roughly<select id="fr">${opt(ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),m?'???':a.date||'???')}</select></label><label>Status<select id="fp">${opt(PLANS,a.plan||'???','Undecided')}</select></label><label>Trailer link<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
-  dayText();$('fn').value=a.title||'';$('fv').value=a.video||'';$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
-const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date'};
+  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label><label class="day">Exact date<b><input id="fd" type="date" value="${iso}"><span id="fs"></span><button id="fc" type="button" aria-label="Clear the date" hidden></button></b></label><label>Or roughly<select id="fr">${opt(ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),m?'???':a.date||'???')}</select></label><label>Status<select id="fp">${opt(PLANS,a.plan||'???','Undecided')}</select></label><label>Trailer link<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
+  roughly();$('fn').value=a.title||'';$('fv').value=a.video||'';$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
+/* one or the other: a rough date empties and locks the exact one (iPhones fill in today by themselves); an exact date resets the rough one */
+const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date';$('fc').hidden=!v};
+const roughly=()=>{const r=$('fr').value!=='???';if(r)$('fd').value='';$('fd').disabled=r;$('fr').dataset.was=$('fr').value;dayText()};
+const exactly=()=>{if($('fd').value)$('fr').value='???';dayText()};
 const slug=t=>t.replace(/[’']/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'game-'+Date.now();
 async function addGame(b){
-  const t=$('fn').value.trim(),v=$('fv').value.trim(),d=$('fd').value,old=b.dataset.edit,id=old||slug(t),no=(m,f)=>{$('fe').textContent=m;$(f)?.focus()};
+  const t=$('fn').value.trim(),v=$('fv').value.trim(),d=$('fr').value==='???'?$('fd').value:'',old=b.dataset.edit,id=old||slug(t),no=(m,f)=>{$('fe').textContent=m;$(f)?.focus()};
   if(!t)return no('Give the game a name first.','fn');if(v&&!/^https:\/\/\S+$/.test(v))return no('The link has to start with https://','fv');
   if(!old&&H[id]?.gone)return no('You deleted that game. You can bring it back at the bottom of All Games.','fn');
   if(!old&&G.some(g=>g.id===id))return no('That game is already on your list.','fn');
@@ -355,7 +358,7 @@ async function connect(){
     ()=>{$('msg').hidden=false;$('msg').textContent='Your progress could not be loaded. Close the app and open it again.'});
 }
 
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=H[cur]||{};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const f=e.target.closest('.day b')&&$('fd');if(f?.disabled){f.disabled=false;try{f.showPicker()}catch{f.focus()}}return}const d=b.dataset,s=H[cur]||{};
   if(d.tab){if($('nav').dataset.slid)return;if($('nav').classList.contains('min'))return shrink(false);go(d.tab);mark()}
   else if(d.id)open(d.id);
   else if(d.f){flt=d.f;drawGames();$('chips').querySelector(`[data-f=${flt}]`).focus()}
@@ -375,12 +378,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>fetch('./',{cache:'no-cache'})).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
   else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);if(Object.keys(P).length)box.set('owedp',1);$('dlg').close();send()}
   else if(b.id==='ed')form(cur);
+  else if(b.id==='fc'){e.preventDefault();$('fd').value='';$('fr').value=$('fr').dataset.was||'???';roughly()}
   else if(b.id==='fok')addGame(b);
   else if(b.id==='rm'){if(b.dataset.sure){const id=cur,mine=id in A,had=id in H;clearTimeout(timers[id]);delete timers[id];delete H[id];const {[id]:_,...rest}=A;A=rest;$('dlg').close();mix();draw();if(local){box.set('hunt',H);keepAdded()}else Promise.all([had&&db.doc('hunt/'+id).delete(),mine&&db.doc('added/'+id).delete()]).catch(()=>{$('msg').hidden=false;$('msg').textContent='The game was not removed. Try again.'})}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
 });
-document.addEventListener('change',e=>{if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='fd')return exactly();if(e.target.id==='fr')return roughly();if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='fd')dayText();
+  if(t.id==='fd')exactly();
+  else if(t.id==='fr')roughly();
   else if(t.id==='q'){q=t.value;drawGames()}
   else if(t.id==='note')save(cur,{note:t.value});});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});$('dlg').addEventListener('close',()=>cur=null);
