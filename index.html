@@ -172,9 +172,15 @@ dialog:has(.stat) .top p::before{display:none}
 #sent{font-size:calc(14px*var(--ts));line-height:1.35;color:var(--soft);margin-top:-8px}#sent:empty{display:none}
 .facts{text-align:center;font-weight:700;line-height:1.3}label.nl{font-size:calc(16px*var(--ts));font-weight:700}
 label{font-size:calc(14px*var(--ts));font-weight:600;display:block}
-select{-webkit-appearance:none;appearance:none;color:var(--ink)}dialog option{color:#0b2a5b;background:#fff}dialog input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+select{-webkit-appearance:none;appearance:none;color:var(--ink)}dialog option{color:#0b2a5b;background:#fff}
 dialog input,select,textarea{width:100%;height:52px;border:1px solid var(--fieldline);border-radius:18px;background:var(--field);padding:0 14px;font-size:calc(18px*var(--ts));font-weight:600;line-height:normal;text-align:left;margin-top:4px}
-.day b{display:block;position:relative;height:52px;margin-top:4px}.day input{display:block;margin:0;color:transparent;-webkit-text-fill-color:transparent}.day input::-webkit-datetime-edit,.day input::-webkit-date-and-time-value{opacity:0}.day input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}.day span{position:absolute;inset:0 15px;display:flex;align-items:center;line-height:1;font-size:calc(18px*var(--ts));font-weight:600;pointer-events:none}.day input:disabled{opacity:1;pointer-events:none}.day input:disabled+span{color:var(--soft)}#fc{position:absolute;right:4px;top:4px;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}#fc[hidden]{display:none}#fc::before{content:"×";font-size:26px;line-height:1;font-weight:500;color:var(--soft)}
+.day{position:relative;font-size:calc(14px*var(--ts));font-weight:600}.day b{display:block;position:relative;height:52px;margin-top:4px}
+#fb{width:100%;height:52px;padding:0 14px;text-align:left;border:1px solid var(--fieldline);border-radius:18px;background:var(--field);font-size:calc(18px*var(--ts));font-weight:600;line-height:1}#fb.none{color:var(--soft)}
+#fc{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:0;display:grid;place-items:center}#fc[hidden]{display:none}#fc::before{content:"×";font-size:26px;line-height:1;font-weight:500;color:var(--soft)}
+#cal{position:absolute;z-index:3;top:calc(100% + 6px);left:50%;width:min(300px,100%);transform:translateX(-50%);padding:8px 12px 10px;border-radius:22px;background:var(--solid);box-shadow:var(--edge),0 14px 34px #0007}#cal[hidden]{display:none}
+.ch{display:flex;align-items:center;justify-content:center;gap:4px}.ch button{width:40px;height:36px;padding:0;font-size:26px;line-height:1;color:var(--peach)}.ch button:first-child{margin-right:auto}.ch button:last-child{margin-left:auto}.ch select{width:auto;height:36px;margin:0;padding:0 5px;border:0;background:none;font-size:16px;font-weight:700;text-align:center}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}.cg i{font-style:normal;font-size:12px;line-height:20px;color:var(--soft)}.cg button{width:100%;height:33px;padding:0;border-radius:17px;font-size:16px;font-weight:600}.cg .now{color:var(--peach)}.cg [aria-pressed=true]{background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy)}
+#body:has(#dok):has(#cal:not([hidden])){min-height:400px}
 textarea{display:block;height:88px;padding:12px 14px;font-size:calc(16px*var(--ts));font-weight:400;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
 dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0 0 0 1px #fec39480;border-radius:18px;padding:12px 16px;font-size:calc(15px*var(--ts))}
 #rm{min-height:44px;color:var(--danger);font-weight:650;justify-self:start}
@@ -218,7 +224,7 @@ function when(g){ // sort key and heading of a date as the sheet writes it
 }
 const row=g=>`<button class="row" data-id="${esc(g.id)}" style="${col(g)}"><span><strong>${esc(g.title)}</strong><small>${g.day!=null?say(g.day)+'<br>':''}${esc(planText(g))}</small></span><em>${g.day==null||g.warn?'':left(g)>0?left(g)+(left(g)===1?' day':' days'):H[g.id]?.state==='done'?'Finished':H[g.id]?.state==='playing'?'Playing':'Out'}</em></button>`;
 const dateText=g=>g.day!=null?say(g.day):g.head;
-const statuses=v=>{const n=o=>o==='???'?'Undecided':o;return [...new Set([...PLANS,v||'???'])].sort((a,b)=>n(a).localeCompare(n(b),'en'))}; // A to Z, as they read on screen
+const statuses=v=>{const n=o=>o==='???'?'Undecided':o;return [...new Set([...PLANS.filter(o=>!/powerpyx/i.test(o)),v||'???'])].sort((a,b)=>n(a).localeCompare(n(b),'en'))}; // A to Z, as they read on screen; the PowerPyx ones only where a game has one already
 const planText=g=>!g.plan||g.plan==='???'?'Undecided':g.plan;
 
 function drawNext(){
@@ -290,19 +296,25 @@ function open(id){
 }
 const opt=(L,v,und='Not known yet')=>[...new Set([...L,v].filter(Boolean))].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${o==='???'?und:esc(o)}</option>`).join('');
 const dates=(date,more=[])=>{const m=/^(\w+) (\d+), (\d{4})$/.exec(date||''),iso=m?`${m[3]}-${String(MON.indexOf(m[1])+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`:'';
-  return `<label class="day">Exact date<b><input id="fd" type="date" value="${iso}"><span id="fs"></span><button id="fc" type="button" aria-label="Clear the date" hidden></button></b></label><label>Or roughly<select id="fr">${opt([...ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),...more],m?'???':date||'???')}</select></label>`};
+  return `<div class="day"><span id="fl">Exact Date</span><b><button id="fb" type="button" aria-expanded="false" aria-labelledby="fl fs"><span id="fs"></span></button><button id="fc" type="button" aria-label="Clear the date" hidden></button></b><input id="fd" type="hidden" value="${iso}"><div id="cal" role="group" aria-label="Calendar" hidden></div></div><label>Or roughly<select id="fr">${opt([...ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),...more],m?'???':date||'???')}</select></label>`};
 const picked=()=>{const d=$('fr').value==='???'?$('fd').value:'',[y,m,n]=d.split('-').map(Number);return d?`${MON[m-1]} ${n}, ${y}`:$('fr').value};
-function dateForm(id){const g=G.find(x=>x.id===id);if(!g)return;cur=null;$('dtop').style.cssText=col(g);$('dt').textContent='Release date';$('dp').textContent=g.title;
+function dateForm(id){const g=G.find(x=>x.id===id);if(!g)return;cur=null;$('dtop').style.cssText=col(g);$('dt').textContent='Release Date';$('dp').textContent=g.title;
   $('body').innerHTML=`${dates(g.date,['Canceled'])}<p class="soft" style="font-size:calc(14px*var(--ts))">Now: ${esc(dateText(g))}</p><button id="dok" class="big" data-edit="${esc(id)}">Save date</button><button id="dno" class="tick" data-edit="${esc(id)}">Back</button>`;roughly()}
 function form(id){ // a new game for the list, or an edit of one that was added here
   const a=A[id]||{};
-  cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New game';$('dp').textContent=id?a.title:'Goes straight into your list';
-  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label>${dates(a.date)}<label>Status<select id="fp">${opt(statuses(a.plan),a.plan||'???','Undecided')}</select></label><label>Trailer link<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
+  cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New Game';$('dp').textContent=id?a.title:'Goes straight into your list';
+  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label>${dates(a.date)}<label>Status<select id="fp">${opt(statuses(a.plan),a.plan||'???','Undecided')}</select></label><label>Gameplay or Trailer<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
   roughly();$('fn').value=a.title||'';$('fv').value=a.video||'';$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
-/* one or the other: a rough date empties and locks the exact one (iPhones fill in today by themselves); an exact date resets the rough one */
-const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date';$('fc').hidden=!v};
-const roughly=()=>{const r=$('fr').value!=='???';if(r)$('fd').value='';$('fd').disabled=r;$('fr').dataset.was=$('fr').value;dayText()};
-const exactly=()=>{if($('fd').value)$('fr').value='???';dayText()};
+/* one or the other: a rough date empties the exact one, an exact date resets the rough one */
+const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date';$('fb').classList.toggle('none',!v);$('fc').hidden=!v};
+const roughly=()=>{if($('fr').value!=='???')$('fd').value='';$('fr').dataset.was=$('fr').value;shut();dayText()};
+/* the app's own calendar: nothing is chosen until a day is tapped */
+let cm=null;const shut=()=>{if($('cal')&&!$('cal').hidden){$('cal').hidden=true;$('fb').setAttribute('aria-expanded','false')}};
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function cal(y,m){const n=new Date(),v=$('fd').value;if(y==null){[y,m]=v?[+v.slice(0,4),v.slice(5,7)-1]:[n.getFullYear(),n.getMonth()]}
+  y+=Math.floor(m/12);m=(m%12+12)%12;cm=[y,m];const lead=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate(),now=iso(n.getFullYear(),n.getMonth(),n.getDate()),Y=[...new Set([...Array(7)].map((_,i)=>n.getFullYear()-1+i).concat(y))].sort();
+  $('cal').innerHTML=`<div class="ch"><button type="button" data-mv="-1" aria-label="Previous month">‹</button><select id="cmo" aria-label="Month">${MON.map((x,i)=>`<option value="${i}"${i===m?' selected':''}>${x}</option>`).join('')}</select><select id="cye" aria-label="Year">${Y.map(x=>`<option${x===y?' selected':''}>${x}</option>`).join('')}</select><button type="button" data-mv="1" aria-label="Next month">›</button></div><div class="cg">${['M','T','W','T','F','S','S'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}${'<i></i>'.repeat(lead)}${[...Array(len)].map((_,i)=>{const k=iso(y,m,i+1);return `<button type="button" data-day="${k}"${k===now?' class="now"':''} aria-pressed="${k===v}" aria-label="${say(Date.UTC(y,m,i+1)/864e5)}">${i+1}</button>`}).join('')}</div>`;
+  $('cal').hidden=false;$('fb').setAttribute('aria-expanded','true')}
 const slug=t=>t.replace(/[’']/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'game-'+Date.now();
 async function addGame(b){
   const t=$('fn').value.trim(),v=$('fv').value.trim(),old=b.dataset.edit,id=old||slug(t),no=(m,f)=>{$('fe').textContent=m;$(f)?.focus()};
@@ -370,7 +382,7 @@ async function connect(){
     ()=>{$('msg').hidden=false;$('msg').textContent='Your progress could not be loaded. Close the app and open it again.'});
 }
 
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){const f=e.target.closest('.day b')&&$('fd');if(f?.disabled){f.disabled=false;try{f.showPicker()}catch{f.focus()}}return}const d=b.dataset,s=H[cur]||{};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.target.closest('.day'))shut();if(!b)return;const d=b.dataset,s=H[cur]||{};
   if(d.tab){if($('nav').dataset.slid)return;if($('nav').classList.contains('min'))return shrink(false);go(d.tab);mark()}
   else if(d.id)open(d.id);
   else if(d.f){flt=d.f;drawGames();$('chips').querySelector(`[data-f=${flt}]`).focus()}
@@ -393,14 +405,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){
   else if(b.id==='cd')dateForm(cur);
   else if(b.id==='dok'){const id=d.edit;change(id,{date:picked()});open(id)}
   else if(b.id==='dno')open(d.edit);
+  else if(b.id==='fb')$('cal').hidden?cal():shut();
+  else if(d.mv)cal(cm[0],cm[1]+ +d.mv);
+  else if(d.day){$('fd').value=d.day;$('fr').value='???';shut();dayText();$('fb').focus()}
   else if(b.id==='fc'){e.preventDefault();$('fd').value='';$('fr').value=$('fr').dataset.was||'???';roughly()}
   else if(b.id==='fok')addGame(b);
   else if(b.id==='rm'){if(b.dataset.sure){const id=cur,mine=id in A,had=id in H;clearTimeout(timers[id]);delete timers[id];delete H[id];const {[id]:_,...rest}=A;A=rest;$('dlg').close();mix();draw();if(local){box.set('hunt',H);keepAdded()}else Promise.all([had&&db.doc('hunt/'+id).delete(),mine&&db.doc('added/'+id).delete()]).catch(()=>{$('msg').hidden=false;$('msg').textContent='The game was not removed. Try again.'})}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
 });
-document.addEventListener('change',e=>{if(e.target.id==='fd')return exactly();if(e.target.id==='fr')return roughly();if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='fr')return roughly();if(e.target.id==='cmo'||e.target.id==='cye')return cal(+$('cye').value,+$('cmo').value);if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='fd')exactly();
-  else if(t.id==='fr')roughly();
+  if(t.id==='fr')roughly();
   else if(t.id==='q'){q=t.value;drawGames()}
   else if(t.id==='note')save(cur,{note:t.value});});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});$('dlg').addEventListener('close',()=>cur=null);
