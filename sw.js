@@ -1,5 +1,5 @@
 // Games List: the app itself opens at once from the saved copy and is renewed in the background; the lists come from the network
-const C='games-list-18',F=['./','games.json','news.json','icon-192.png','manifest.webmanifest'];
+const C='games-list-19',F=['./','games.json','news.json','icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('games-list-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
