@@ -166,11 +166,10 @@ dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::be
 .seg button[aria-pressed=true]{color:var(--peach)}
 .tick[aria-pressed=true]{background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy)}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat{position:relative;justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:46px;max-width:100%;padding:0 14px 0 16px;border-radius:23px;background:var(--pane);box-shadow:var(--edge);font-weight:650}.stat::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}.stat svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--peach);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.stat select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px}.stat:focus-within{outline:2px solid var(--peach);outline-offset:2px}.stat:has(select:disabled){opacity:.6}
-dialog:has(.stat) .top p::before{display:none}
-.two{display:flex;flex-wrap:wrap;gap:8px}#cd{display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 13px;font-weight:650}#cd svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--peach);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+
 #rs1{font-size:calc(14px*var(--ts));margin-top:-6px;text-align:center}#rs1[hidden]{display:none}#rm{justify-self:stretch}#rm.tick{color:var(--danger)}
-#sent{font-size:calc(14px*var(--ts));line-height:1.35;color:var(--soft);margin-top:-8px}#sent:empty{display:none}
+#sent{font-size:calc(14px*var(--ts));line-height:1.35;color:var(--soft);}#sent:empty{display:none}
 .facts{text-align:center;font-weight:700;line-height:1.3}label.nl{font-size:calc(16px*var(--ts));font-weight:700}
 label{font-size:calc(14px*var(--ts));font-weight:600;display:block}
 select{-webkit-appearance:none;appearance:none;color:var(--ink)}dialog option{color:#0b2a5b;background:#fff}
@@ -181,7 +180,7 @@ dialog input,select,textarea{width:100%;height:52px;border:1px solid var(--field
 #cal{position:absolute;z-index:3;top:calc(100% + 6px);left:50%;width:min(300px,100%);transform:translateX(-50%);padding:8px 12px 10px;border-radius:22px;background:var(--solid);box-shadow:var(--edge),0 14px 34px #0007}#cal[hidden]{display:none}
 .ch{display:flex;align-items:center;justify-content:center;gap:4px}.ch button{width:40px;height:36px;padding:0;font-size:26px;line-height:1;color:var(--peach)}.ch button:first-child{margin-right:auto}.ch button:last-child{margin-left:auto}.ch select{width:auto;height:36px;margin:0;padding:0 5px;border:0;background:none;font-size:16px;font-weight:700;text-align:center}
 .cg{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}.cg i{font-style:normal;font-size:12px;line-height:20px;color:var(--soft)}.cg button{width:100%;height:33px;padding:0;border-radius:17px;font-size:16px;font-weight:600}.cg .now{color:var(--peach)}.cg [aria-pressed=true]{background:linear-gradient(170deg,#ffe4cc,#fec394 55%);color:var(--navy)}
-#body:has(#dok):has(#cal:not([hidden])){min-height:400px}
+
 textarea{display:block;height:88px;padding:12px 14px;font-size:calc(16px*var(--ts));font-weight:400;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
 dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0 0 0 1px #fec39480;border-radius:18px;padding:12px 16px;font-size:calc(15px*var(--ts))}
 
@@ -233,7 +232,7 @@ function drawNext(){
   const soon=G.filter(g=>g.day!=null&&left(g)>=0&&!g.warn),n=(SET.mine&&soon.find(g=>['bought','buy','rent'].includes(g.group)))||soon[0];
   if(n){const l=left(n);$('hn').textContent=l||'Today';$('hu').textContent=l?(l===1?'day to go':'days to go'):'';$('ht').className=n.title.length>22?'long':'';$('ht').textContent=n.title;
     $('hd').textContent=say(n.day);$('hero').dataset.id=n.id}
-  else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date with Change date.';delete $('hero').dataset.id}
+  else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date in Edit details.';delete $('hero').dataset.id}
   $('shelf').innerHTML=soon.filter(g=>left(g)>0).map(row).join('')||'<p class="soft">No exact dates ahead.</p>';
   $('key').innerHTML=Object.entries(PLAN).filter(([k])=>soon.some(g=>g.group===k)).map(([k,v])=>`<span style="--c:var(--${k})">${v}</span>`).join('');
   const out=G.filter(isOut);
@@ -279,7 +278,7 @@ function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!=
 
 const ICON={play:'<path class="p" d="M8 5.500v13l10.500-6.500z"/>',book:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.400"/>',bag:'<path d="M5.500 8.500h13l1 11.500h-15zM8.800 8.500V7a3.200 3.200 0 0 1 6.400 0v1.500"/>'};
 const chip=([u,t])=>{const k=/^https:\/\/((www|store)\.)?playstation\.com/.test(u)?'bag':/youtu\.?be/.test(u)?'play':'book',n=t.replace(/^(Guide|Video): /,'');return `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(n[0].toUpperCase()+n.slice(1))}</span></a>`};
-let trouble='';const sentText=id=>!O[id]||!SITE?'':!box.get('key')?'Saved on this phone only. Connect it in Settings.':trouble?'Saved on this phone. It goes online when there is a connection.':'Saving…';
+let trouble='';const sentText=id=>!O[id]||!SITE?'':!box.get('key')?'Saved on this phone only. Connect it in Settings.':trouble?'Saved on this phone. It goes online when there is a connection.':'';
 let pushT=0;const queue=(id,o)=>{O={...O,[id]:o};box.set('ops',O);draw();clearTimeout(pushT);pushT=setTimeout(sync,600)};
 function change(id,c){const g=G.find(x=>x.id===id);if(!g)return false;const n={};for(const k in c)if((c[k]||'')!==(g[k]||(k==='plan'?'???':'')))n[k]=c[k];
   if(!Object.keys(n).length)return false;queue(id,{...O[id],set:{...O[id]?.set,...n}});return true}
@@ -288,8 +287,6 @@ function remove(ids){for(const id of ids){delete H[id];O={...O,[id]:{del:1}}}box
 let slip=null,toastT=0;function finish(id){const g=apply(B,O).find(x=>x.id===id);if(!g)return;slip={id,g,o:O[id],h:H[id]};$('dlg').close();remove([id]);
   $('tt').textContent=g.title+' is gone';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;slip=null},6000)}
 function unfinish(){if(!slip)return;const {id,g,o,h}=slip,{id:_,...rest}=g;slip=null;$('toast').hidden=true;if(h)H[id]=h;box.set('hunt',H);queue(id,{add:rest,...(o?.set?{set:o.set}:{})})}
-function replan(id,v){if(!change(id,{plan:v}))return;
-  const n=G.find(x=>x.id===id);$('body').querySelector('.stat').style.cssText=col(n);$('sp').textContent=planText(n);$('sent').textContent=sentText(id)}
 /* one window turns into the next: it grows or shrinks to its new size while the new content fades in */
 function turn(f){const d=$('dlg'),a=d.open?d.getBoundingClientRect().height:0;f();if(!a||!d.open||matchMedia('(prefers-reduced-motion:reduce)').matches)return;d.scrollTop=0;
   const b=d.getBoundingClientRect().height,t={duration:360,easing:'cubic-bezier(.3,.9,.3,1)'};if(Math.abs(a-b)>1)d.animate([{height:a+'px',overflow:'hidden'},{height:b+'px',overflow:'hidden'}],t);
@@ -300,7 +297,7 @@ function open(id){
   const l=g?left(g):null;$('dp').textContent=g?dateText(g)+(l>0&&!g.warn?` (${l} ${l===1?'day':'days'})`:''):'Added by you';
   const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide'],...(Array.isArray(g.more)?g.more:[]).map(m=>[m[1],m[0]])].filter(a=>/^https:\/\//.test(a[0]||'')):[];
   const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
-  const st=g?`<div class="two"><div class="stat" style="${col(g)}"><span id="sp">${esc(planText(g))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14.500l4 4 4-4"/></svg><select id="pl" aria-label="Status">${statuses(g.plan).map(o=>`<option value="${esc(o)}"${o===(g.plan||'???')?' selected':''}>${o==='???'?'Undecided':esc(o)}</option>`).join('')}</select></div><button id="cd" class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4"/></svg>${g.date==='???'?'Add a date':'Change date'}</button></div><p id="sent" role="status">${sentText(id)}</p>`:'';
+  const st=`<p id="sent" role="status">${sentText(id)}</p>`;
   $('body').innerHTML=st+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
   `<div class="seg" role="group" aria-label="Progress" style="--n:2"><i></i>${[['','Not started'],['playing','Playing']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
   <div class="f"><button class="tick" data-k="plat">Platinum</button><button class="tick" data-k="full">100%</button></div>
@@ -314,8 +311,6 @@ const dates=(date,more=[])=>{const m=/^(\w+) (\d+), (\d{4})$/.exec(date||''),iso
 const picked=()=>{const d=$('fr').value==='???'?$('fd').value:'',[y,m,n]=d.split('-').map(Number);return d?`${MON[m-1]} ${n}, ${y}`:$('fr').value};
 const LEVELS=[...Array(10)].map((_,i)=>i+1+'/10'),HOURS=[2,5,10,15,20,...[...Array(18)].map((_,i)=>30+i*10)].map(h=>h+' hours');
 const pick=(L,v='')=>['',...(v&&!L.includes(v)?[v]:[]),...L].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(o)||'Not set'}</option>`).join(''); // a value of his own, like 7-10 hours, stays on offer
-function dateForm(id){const g=G.find(x=>x.id===id);if(!g)return;cur=null;$('dtop').style.cssText=col(g);$('dt').textContent='Release Date';$('dp').textContent=g.title;
-  $('body').innerHTML=`${dates(g.date,['Canceled'])}<p class="soft" style="font-size:calc(14px*var(--ts))">Now: ${esc(dateText(g))}</p><button id="dok" class="big" data-edit="${esc(id)}">Save date</button><button id="dno" class="tick" data-edit="${esc(id)}">Back</button>`;roughly()}
 function form(id){ // a new game for the list, or an edit of one
   const a=G.find(g=>g.id===id)||{};
   cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New Game';$('dp').textContent=id?a.title:'Goes straight into your list';
@@ -408,9 +403,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.t
   else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>fetch('./',{cache:'no-cache'})).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
   else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);$('dlg').close();sync()}
   else if(b.id==='ed')turn(()=>form(cur));
-  else if(b.id==='cd')turn(()=>dateForm(cur));
-  else if(b.id==='dok'){const id=d.edit;change(id,{date:picked()});turn(()=>open(id))}
-  else if(b.id==='dno')turn(()=>open(d.edit));
   else if(b.id==='fb')$('cal').hidden?cal():shut();
   else if(d.mv)cal(cm[0],cm[1]+ +d.mv);
   else if(d.day){$('fd').value=d.day;$('fr').value='???';shut();dayText();$('fb').focus()}
@@ -418,7 +410,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.t
   else if(b.id==='fok')addGame(b);
   else if(b.id==='rm'){if(b.dataset.sure){const id=cur;$('dlg').close();remove([id])}else{b.dataset.sure=1;b.textContent='Tap again';$('rs1').hidden=false;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete for good';$('rs1').hidden=true}},6000)}}
 });
-document.addEventListener('change',e=>{if(e.target.id==='fr')return roughly();if(e.target.id==='cmo'||e.target.id==='cye')return cal(+$('cye').value,+$('cmo').value);if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.id==='fr')return roughly();if(e.target.id==='cmo'||e.target.id==='cye')return cal(+$('cye').value,+$('cmo').value);if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='fr')roughly();
   else if(t.id==='q'){q=t.value;drawGames()}
