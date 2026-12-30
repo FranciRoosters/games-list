@@ -107,7 +107,7 @@ section[hidden]{display:none}.in{max-width:760px;margin:0 auto;padding:0 20px}
   <div id="bar"><h2 id="gh" class="tt">All Games</h2><input id="q" type="search" placeholder="Search your games" aria-label="Search your games" autocomplete="off"><div id="chips" role="group" aria-label="Filter by plan"></div></div>
   <p id="msg" class="soft" role="status">Loading your progress…</p>
   <div id="list"></div>
-  <details id="gone" hidden><summary id="gn"></summary><div id="gl" class="pane"></div></details></div>
+  <details id="gone" hidden><summary id="gn">Games you deleted before</summary><div id="gl" class="pane"></div></details></div>
 </section>
 
 <style>
@@ -169,6 +169,7 @@ dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::be
 .stat{position:relative;justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:46px;max-width:100%;padding:0 14px 0 16px;border-radius:23px;background:var(--pane);box-shadow:var(--edge);font-weight:650}.stat::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}.stat svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--peach);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.stat select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px}.stat:focus-within{outline:2px solid var(--peach);outline-offset:2px}.stat:has(select:disabled){opacity:.6}
 dialog:has(.stat) .top p::before{display:none}
 .two{display:flex;flex-wrap:wrap;gap:8px}#cd{display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 13px;font-weight:650}#cd svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--peach);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rs1{font-size:calc(14px*var(--ts));margin-top:-6px;text-align:center}#rs1[hidden]{display:none}#rm{justify-self:stretch}#rm.tick{color:var(--danger)}#rm.big{min-height:46px;height:46px;font-size:inherit;border-radius:24px;color:var(--navy)}#ga{margin:10px 0}
 #sent{font-size:calc(14px*var(--ts));line-height:1.35;color:var(--soft);margin-top:-8px}#sent:empty{display:none}
 .facts{text-align:center;font-weight:700;line-height:1.3}label.nl{font-size:calc(16px*var(--ts));font-weight:700}
 label{font-size:calc(14px*var(--ts));font-weight:600;display:block}
@@ -183,7 +184,7 @@ dialog input,select,textarea{width:100%;height:52px;border:1px solid var(--field
 #body:has(#dok):has(#cal:not([hidden])){min-height:400px}
 textarea{display:block;height:88px;padding:12px 14px;font-size:calc(16px*var(--ts));font-weight:400;resize:vertical}textarea::placeholder{color:var(--soft);opacity:1}
 dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0 0 0 1px #fec39480;border-radius:18px;padding:12px 16px;font-size:calc(15px*var(--ts))}
-#rm{min-height:44px;color:var(--danger);font-weight:650;justify-self:start}
+
 @media (display-mode:standalone) and (orientation:portrait) and (max-width:480px){dialog{width:calc(100% - 14px);margin-bottom:7px;border-radius:38px 38px 47px 47px}dialog .top{padding-left:17px;padding-right:17px}#body{padding-left:17px;padding-right:17px;padding-bottom:calc(17px + env(safe-area-inset-bottom,0px)*.7)}}
 @media (display-mode:standalone) and (orientation:portrait) and (min-width:400px) and (max-width:480px){dialog{border-radius:38px 38px 55px 55px}}
 @media (prefers-reduced-transparency:reduce){nav,dialog{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -193,7 +194,7 @@ dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0
   <button data-tab="games"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.600-.8L23 19l-3.600.8z"/></svg><span>All Games</span></button>
   <button data-tab="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.500 9h6M7.500 12.500h6M7.500 16h3.500"/></svg><span>News</span></button>
 </nav><button id="new" aria-label="Add a game to the list"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>
-<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="dt"><div class="top" id="dtop"><button id="x" aria-label="Close"></button><h2 id="dt"></h2><p id="dp"></p></div><div id="body"></div></dialog>
 
 <script>
@@ -203,11 +204,11 @@ const MON=['January','February','March','April','May','June','July','August','Se
 const PLAN={bought:'Bought',buy:'Buy',rent:'Rent',wait:'Waiting',open:'Undecided'};
 const TABS=['next','games','news'];
 const ROUGH=y=>['???',...[y,y+1,y+2].flatMap(n=>[''+n,'Early '+n,'Spring '+n,'Summer '+n,'Fall '+n])];
-let PLANS=['Bought','Buy Myself','Rent','Rent/PowerPyx','PowerPyx','PowerPyx/Wait for Sale','Wait for Gameplay','Wait for Price','Wait for Price and Trophy List','Wait for Sale','???'],P={},Y={};
-let upd=0,SET={},lastGone='',toastT=0,B=[],News=[],A={},G=[],H={},tab='next',flt='all',q='',cur=null,ready=false,db=null,local=false;
+const PLANS=['Bought','Buy Myself','Rent','Wait for Gameplay','Wait for Price','Wait for Price and Trophy List','Wait for Sale','Wait for Trophy List','???'];
+let upd=0,SET={},B=[],News=[],O={},G=[],H={},tab='next',flt='all',q='',cur=null,ready=false;
 const SITE=/\.github\.io$/.test(location.hostname)?`https://api.github.com/repos/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/contents/`:'',KEY='games-list-',box={get:k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
 const fit=()=>{const d=document.documentElement,on=navigator.standalone||matchMedia('(display-mode:standalone)').matches,g=on&&matchMedia('(orientation:portrait)').matches?Math.round(screen.height-d.clientHeight):0;const ok=g>=0&&g<=100,p=ok&&on&&matchMedia('(orientation:portrait)').matches;d.style.setProperty('--full',p?screen.height+'px':'100%')};
-const ob=x=>!!x&&typeof x==='object'&&!Array.isArray(x);SET=ob(box.get('set'))?box.get('set'):{};look(SET);P=ob(box.get('plans'))?box.get('plans'):{};matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>look(SET));
+const ob=x=>!!x&&typeof x==='object'&&!Array.isArray(x);SET=ob(box.get('set'))?box.get('set'):{};look(SET);O=ob(box.get('ops'))?box.get('ops'):{};matchMedia('(prefers-color-scheme:light)').addEventListener('change',()=>look(SET));
 fit();addEventListener('resize',fit);addEventListener('pageshow',()=>{fit();setTimeout(fit,400)});
 const today=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
 const plan=p=>/^bought/i.test(p)?'bought':/buy/i.test(p)?'buy':/^rent/i.test(p)?'rent':/^(wait|decide)/i.test(p)?'wait':'open';
@@ -224,14 +225,14 @@ function when(g){ // sort key and heading of a date as the sheet writes it
 }
 const row=g=>`<button class="row" data-id="${esc(g.id)}" style="${col(g)}"><span><strong>${esc(g.title)}</strong><small>${g.day!=null?say(g.day)+'<br>':''}${esc(planText(g))}</small></span><em>${g.day==null||g.warn?'':left(g)>0?left(g)+(left(g)===1?' day':' days'):H[g.id]?.state==='done'?'Finished':H[g.id]?.state==='playing'?'Playing':'Out'}</em></button>`;
 const dateText=g=>g.day!=null?say(g.day):g.head;
-const statuses=v=>{const n=o=>o==='???'?'Undecided':o;return [...new Set([...PLANS.filter(o=>!/powerpyx/i.test(o)),v||'???'])].sort((a,b)=>n(a).localeCompare(n(b),'en'))}; // A to Z, as they read on screen; the PowerPyx ones only where a game has one already
+const statuses=v=>{const n=o=>o==='???'?'Undecided':o;return [...new Set([...PLANS,v||'???'])].sort((a,b)=>n(a).localeCompare(n(b),'en'))}; // A to Z, as they read on screen
 const planText=g=>!g.plan||g.plan==='???'?'Undecided':g.plan;
 
 function drawNext(){
   const soon=G.filter(g=>g.day!=null&&left(g)>=0&&!g.warn),n=(SET.mine&&soon.find(g=>['bought','buy','rent'].includes(g.group)))||soon[0];
   if(n){const l=left(n);$('hn').textContent=l||'Today';$('hu').textContent=l?(l===1?'day to go':'days to go'):'';$('ht').className=n.title.length>22?'long':'';$('ht').textContent=n.title;
     $('hd').textContent=say(n.day);$('hero').dataset.id=n.id}
-  else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date in your spreadsheet.';delete $('hero').dataset.id}
+  else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date with Change date.';delete $('hero').dataset.id}
   $('shelf').innerHTML=soon.filter(g=>left(g)>0).map(row).join('')||'<p class="soft">No exact dates ahead.</p>';
   $('key').innerHTML=Object.entries(PLAN).filter(([k])=>soon.some(g=>g.group===k)).map(([k,v])=>`<span style="--c:var(--${k})">${v}</span>`).join('');
   const out=G.filter(g=>isOut(g)&&H[g.id]?.state!=='done');
@@ -246,17 +247,19 @@ function drawGames(){
   $('list').innerHTML=[...M].map(([h,a])=>`<h3>${esc(h)}</h3><div class="pane">${a.map(row).join('')}</div>`).join('')||'<p class="soft" style="padding-top:20px">No game matches. Try a shorter word or another filter.</p>';
 }
 function drawNews(){
-  const gone=id=>H[id]?.gone,L=News.filter(n=>n&&/^https:\/\//.test(n.url)&&/^\d{4}-\d\d-\d\d$/.test(n.date)&&!gone(n.id)&&!(SET.norumor&&n.kind==='Rumor')).sort((a,b)=>b.date.localeCompare(a.date)),M=new Map();
+  const L=News.filter(n=>n&&G.some(g=>g.id===n.id)&&/^https:\/\//.test(n.url)&&/^\d{4}-\d\d-\d\d$/.test(n.date)&&!(SET.norumor&&n.kind==='Rumor')).sort((a,b)=>b.date.localeCompare(a.date)),M=new Map();
   L.forEach(n=>M.has(n.date)?M.get(n.date).push(n):M.set(n.date,[n]));
   $('nb').textContent=L.length?'About the games on your list':'';
   $('feed').innerHTML=[...M].map(([d,a])=>`<h3>${say(Date.parse(d)/864e5)}</h3><div class="pane">${a.map(n=>`<a class="it" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(G.find(g=>g.id===n.id)?.title||n.game||'')}</b><strong>${esc(n.title)}</strong><span>${esc(n.text)}</span><small>${n.kind==='Rumor'?'Rumor · ':''}${esc(n.source)}</small></a>`).join('')}</div>`).join('')||'<p class="soft" style="padding-top:20px">No news yet.</p>';
 }
-function drawGone(){ // deleted games, and what the saving has to say
-  const X=Object.entries(H).filter(([,h])=>h.gone);
-  $('gone').hidden=!X.length;$('gn').textContent=`Deleted from the app (${X.length})`;$('gl').innerHTML=X.map(([id,h])=>`<div class="back"><span>${esc(h.title||'Untitled')}</span><button class="tick" data-back="${esc(id)}" aria-label="Bring back ${esc(h.title)}">Bring back</button></div>`).join('');
-  if(ready&&!SITE){$('msg').textContent=local?'Saved on this device only.':'';$('msg').hidden=!local}else if(ready&&$('msg').dataset.k==null)$('msg').hidden=true;
-}
-const mix=()=>{G=[...B.map(g=>{const p=P[g.id];if(!p)return g;const n={...g};if(p.plan)n.plan=p.plan;if(p.date&&p.date!==g.date){n.date=p.date;delete n.warn;delete n.info}return n}),...Object.entries(A).filter(([id])=>!B.some(g=>g.id===id)).map(([id,a])=>({kind:'Trailer',...a,title:String(a.title||'Untitled'),date:String(a.date||'???'),id,added:true}))];G=G.filter(g=>!H[g.id]?.gone);G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
+function drawGone(){ // games hidden with the old version of the app: delete them for good, or bring them back
+  const X=Object.entries(H).filter(([id,h])=>h.gone&&B.some(g=>g.id===id));
+  $('gone').hidden=!ready||!X.length;if(!X.length)return;$('gl').innerHTML=X.map(([id,h])=>`<div class="back"><span>${esc(h.title||B.find(g=>g.id===id).title)}</span><button class="tick" data-back="${esc(id)}" aria-label="Bring back ${esc(h.title)}">Bring back</button></div>`).join('')+'<button id="ga" class="big">Delete them for good</button>'}
+/* the list online is the master copy. O holds what was changed here and is not online yet: {id:{add:game, set:{field:value}, del:1}} */
+const patch=(g,c)=>{const n={...g,...c};if(c.date&&c.date!==g.date){delete n.warn;delete n.info}for(const k in n)if(n[k]===''||n[k]==null)delete n[k];return n};
+const apply=(L,ops)=>{const R=L.filter(g=>!ops[g.id]?.del).map(g=>ops[g.id]?.set?patch(g,ops[g.id].set):g);
+  for(const id in ops)if(ops[id].add&&!R.some(g=>g.id===id))R.push(patch({id,...ops[id].add},ops[id].set||{}));return R};
+const mix=()=>{G=apply(B,O).filter(g=>!H[g.id]?.gone).map(g=>({...g,title:String(g.title||'Untitled'),date:String(g.date||'???')}));G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
 const cv=document.createElement('canvas').getContext('2d');
 function line(){for(const e of document.querySelectorAll('.tt,#ht,#hn,#hd,.head h2,#list h3,#feed h3')){const t=e.textContent.trim()[0],f=getComputedStyle(e);if(!t)continue;cv.font=`${f.fontWeight} ${f.fontSize} ${f.fontFamily}`;const l=-cv.measureText(t).actualBoundingBoxLeft;if(isFinite(l))e.style.marginLeft=((e.closest('#hero')?0:4)+1.5-l).toFixed(2)+'px'}}
 const draw=()=>{mix();$('new').disabled=!ready;drawNext();drawGames();drawNews();drawGone();line()};
@@ -268,29 +271,28 @@ function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!=
 
 const ICON={play:'<path class="p" d="M8 5.500v13l10.500-6.500z"/>',book:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.400c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500zM12 6.500v13.400"/>',bag:'<path d="M5.500 8.500h13l1 11.500h-15zM8.800 8.500V7a3.200 3.200 0 0 1 6.400 0v1.500"/>'};
 const chip=([u,t])=>{const k=/^https:\/\/((www|store)\.)?playstation\.com/.test(u)?'bag':/youtu\.?be/.test(u)?'play':'book',n=t.replace(/^(Guide|Video): /,'');return `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(n[0].toUpperCase()+n.slice(1))}</span></a>`};
-const sentText=id=>!P[id]||A[id]?'':!SITE||box.get('key')?'Changed here. It goes into your spreadsheet at the next sync.':'Changed here. Connect your spreadsheet in Settings to send it.';
-/* a change of status or date waits in P for the spreadsheet, with the values it replaces */
-function change(id,c){const g=G.find(x=>x.id===id),n={...P[id]};let any=false;if(!g)return any;
-  for(const [k,w] of [['plan','was'],['date','wasd']]){const now=g[k]||'???';if(c[k]&&c[k]!==now){n[k]=c[k];n[w]=[...(n[w]||[]),now].slice(-12);any=true}}
-  if(!any)return any;
-  P={...P,[id]:{...n,title:g.title,at:new Date().toISOString()}};box.set('plans',P);box.set('owedp',1);
-  if(A[id]){A={...A,[id]:{...A[id],...c}};box.set('added',A);box.set('owed',1);if(db)db.doc('added/'+id).set(A[id]).catch(()=>{})}
-  draw();setTimeout(send,0);return any}
+let trouble='';const sentText=id=>!O[id]||!SITE?'':!box.get('key')?'Saved on this phone only. Connect it in Settings.':trouble?'Saved on this phone. It goes online when there is a connection.':'Saving…';
+let pushT=0;const queue=(id,o)=>{O={...O,[id]:o};box.set('ops',O);draw();clearTimeout(pushT);pushT=setTimeout(sync,600)};
+function change(id,c){const g=G.find(x=>x.id===id);if(!g)return false;const n={};for(const k in c)if((c[k]||'')!==(g[k]||(k==='plan'?'???':'')))n[k]=c[k];
+  if(!Object.keys(n).length)return false;queue(id,{...O[id],set:{...O[id]?.set,...n}});return true}
+function remove(ids){for(const id of ids){delete H[id];O={...O,[id]:{del:1}}}box.set('hunt',H);queue(ids[0],O[ids[0]])}
 function replan(id,v){if(!change(id,{plan:v}))return;
   const n=G.find(x=>x.id===id);$('body').querySelector('.stat').style.cssText=col(n);$('sp').textContent=planText(n);$('sent').textContent=sentText(id)}
+/* one window turns into the next: it grows or shrinks to its new size while the new content fades in */
+function turn(f){const d=$('dlg'),a=d.open?d.getBoundingClientRect().height:0;f();if(!a||!d.open||matchMedia('(prefers-reduced-motion:reduce)').matches)return;d.scrollTop=0;
+  const b=d.getBoundingClientRect().height,t={duration:360,easing:'cubic-bezier(.3,.9,.3,1)'};if(Math.abs(a-b)>1)d.animate([{height:a+'px',overflow:'hidden'},{height:b+'px',overflow:'hidden'}],t);
+  for(const e of [$('dt'),$('dp'),...$('body').children])e.animate([{opacity:0,transform:'translateY(10px)'},{opacity:0,transform:'translateY(10px)',offset:.15},{opacity:1,transform:'none'}],t)}
 function open(id){
-  const g=G.find(x=>x.id===id),s=H[id]||{};if(!g&&!H[id])return;cur=id;
+  const g=G.find(x=>x.id===id),s=H[id]||{};if(!g)return;cur=id;
   $('dtop').style.cssText=g?col(g):'--c:var(--peach)';$('dt').textContent=g?.title||s.title;
   const l=g?left(g):null;$('dp').textContent=g?dateText(g)+(l>0&&!g.warn?` (${l} ${l===1?'day':'days'})`:''):'Added by you';
-  const extra=g?.added?'<p class="note">Added in the app. It goes into your spreadsheet at the next sync.</p>':'';
   const links=g?[[g.video,g.kind||'Trailer'],[g.store,'PlayStation Store'],[g.guide,g.guideName?'Guide: '+g.guideName:'Guide'],...(Array.isArray(g.more)?g.more:[]).map(m=>[m[1],m[0]])].filter(a=>/^https:\/\//.test(a[0]||'')):[];
   const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
   const st=g?`<div class="two"><div class="stat" style="${col(g)}"><span id="sp">${esc(planText(g))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14.500l4 4 4-4"/></svg><select id="pl" aria-label="Status">${statuses(g.plan).map(o=>`<option value="${esc(o)}"${o===(g.plan||'???')?' selected':''}>${o==='???'?'Undecided':esc(o)}</option>`).join('')}</select></div><button id="cd" class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4"/></svg>${g.date==='???'?'Add a date':'Change date'}</button></div><p id="sent" role="status">${sentText(id)}</p>`:'';
-  $('body').innerHTML=st+extra+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
+  $('body').innerHTML=st+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
   `<div class="seg" role="group" aria-label="Progress"><i></i>${[['','Not started'],['playing','Playing'],['done','Finished']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
   <div class="f"><button class="tick" data-k="plat">Platinum</button><button class="tick" data-k="full">100%</button></div>
-  <div id="fin" hidden><button id="del" class="big">Delete from the app</button><p class="soft" style="font-size:calc(14px*var(--ts));padding-top:8px">You can bring it back at the bottom of All Games. Your spreadsheet stays as it is.</p></div>
-  <label class="nl">Notes<textarea id="note" maxlength="2000" placeholder="Missables, glitched trophies, what to do next"></textarea></label>${g?.added?'<div class="f"><button id="ed" class="tick">Edit details</button><button id="rm" style="justify-self:center">Remove this game</button></div>':g?'':'<button id="rm">Remove this game</button>'}`;
+  <label class="nl">Notes<textarea id="note" maxlength="2000" placeholder="Missables, glitched trophies, what to do next"></textarea></label><div class="f"><button id="ed" class="tick">Edit details</button><button id="rm" class="tick">Delete for good</button></div><p id="rs1" class="soft" hidden>It goes from the app and from your spreadsheet, with its notes. This can't be undone.</p>`;
   $('note').value=s.note||'';marks();
   if(!$('dlg').open)$('dlg').showModal();
 }
@@ -300,11 +302,11 @@ const dates=(date,more=[])=>{const m=/^(\w+) (\d+), (\d{4})$/.exec(date||''),iso
 const picked=()=>{const d=$('fr').value==='???'?$('fd').value:'',[y,m,n]=d.split('-').map(Number);return d?`${MON[m-1]} ${n}, ${y}`:$('fr').value};
 function dateForm(id){const g=G.find(x=>x.id===id);if(!g)return;cur=null;$('dtop').style.cssText=col(g);$('dt').textContent='Release Date';$('dp').textContent=g.title;
   $('body').innerHTML=`${dates(g.date,['Canceled'])}<p class="soft" style="font-size:calc(14px*var(--ts))">Now: ${esc(dateText(g))}</p><button id="dok" class="big" data-edit="${esc(id)}">Save date</button><button id="dno" class="tick" data-edit="${esc(id)}">Back</button>`;roughly()}
-function form(id){ // a new game for the list, or an edit of one that was added here
-  const a=A[id]||{};
+function form(id){ // a new game for the list, or an edit of one
+  const a=G.find(g=>g.id===id)||{};
   cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New Game';$('dp').textContent=id?a.title:'Goes straight into your list';
-  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label>${dates(a.date)}<label>Status<select id="fp">${opt(statuses(a.plan),a.plan||'???','Undecided')}</select></label><label>Gameplay or Trailer<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label><p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
-  roughly();$('fn').value=a.title||'';$('fv').value=a.video||'';$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
+  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label>${dates(a.date,id?['Canceled']:[])}<label>Status<select id="fp">${opt(statuses(a.plan),a.plan||'???','Undecided')}</select></label><label>Gameplay or Trailer<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>${id?`<div class="f two2"><label>Difficulty<input id="fx" maxlength="40" placeholder="3/10" autocomplete="off"></label><label>Length<input id="fl2" maxlength="40" placeholder="10 hours" autocomplete="off"></label></div><label>Guide Name<input id="fg" maxlength="80" placeholder="PowerPyx" autocomplete="off"></label><label>Guide Link<input id="fu" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>`:''}<p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
+  roughly();$('fn').value=a.title||'';$('fv').value=a.video||'';if(id){$('fx').value=a.difficulty||'';$('fl2').value=a.length||'';$('fg').value=a.guideName||'';$('fu').value=a.guide||''}$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
 /* one or the other: a rough date empties the exact one, an exact date resets the rough one */
 const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date';$('fb').classList.toggle('none',!v);$('fc').hidden=!v};
 const roughly=()=>{if($('fr').value!=='???')$('fd').value='';$('fr').dataset.was=$('fr').value;shut();dayText()};
@@ -316,43 +318,37 @@ function cal(y,m){const n=new Date(),v=$('fd').value;if(y==null){[y,m]=v?[+v.sli
   $('cal').innerHTML=`<div class="ch"><button type="button" data-mv="-1" aria-label="Previous month">‹</button><select id="cmo" aria-label="Month">${MON.map((x,i)=>`<option value="${i}"${i===m?' selected':''}>${x}</option>`).join('')}</select><select id="cye" aria-label="Year">${Y.map(x=>`<option${x===y?' selected':''}>${x}</option>`).join('')}</select><button type="button" data-mv="1" aria-label="Next month">›</button></div><div class="cg">${['M','T','W','T','F','S','S'].map(x=>`<i aria-hidden="true">${x}</i>`).join('')}${'<i></i>'.repeat(lead)}${[...Array(len)].map((_,i)=>{const k=iso(y,m,i+1);return `<button type="button" data-day="${k}"${k===now?' class="now"':''} aria-pressed="${k===v}" aria-label="${say(Date.UTC(y,m,i+1)/864e5)}">${i+1}</button>`}).join('')}</div>`;
   $('cal').hidden=false;$('fb').setAttribute('aria-expanded','true')}
 const slug=t=>t.replace(/[’']/g,'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,90)||'game-'+Date.now();
-async function addGame(b){
-  const t=$('fn').value.trim(),v=$('fv').value.trim(),old=b.dataset.edit,id=old||slug(t),no=(m,f)=>{$('fe').textContent=m;$(f)?.focus()};
-  if(!t)return no('Give the game a name first.','fn');if(v&&!/^https:\/\/\S+$/.test(v))return no('The link has to start with https://','fv');
-  if(!old&&H[id]?.gone)return no('You deleted that game. You can bring it back at the bottom of All Games.','fn');
-  if(!old&&G.some(g=>g.id===id))return no('That game is already on your list.','fn');
-  const doc={title:t,date:picked(),plan:$('fp').value,video:v,at:A[id]?.at||new Date().toISOString()};
-  if(old)change(id,{plan:doc.plan,date:doc.date});b.disabled=true;try{if(local){A[id]=doc;keepAdded()}else await db.doc('added/'+id).set(doc);A={...A,[id]:doc};mix();draw();if($('fok')===b)open(id)}catch{b.disabled=false;no('That was not saved. Check your connection and try again.')}}
-function marks(){const s=H[cur]||{};if($('fin'))$('fin').hidden=!(s.plat||s.full);if($('rm'))$('rm').hidden=!!(s.plat||s.full);
+const tube=u=>{const m=/^https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/))([\w-]{11})/.exec(u);return m?'https://www.youtube.com/watch?v='+m[1]:u};
+function addGame(b){
+  const t=$('fn').value.trim(),v=tube($('fv').value.trim()),old=b.dataset.edit,id=old||slug(t),no=(m,f)=>{$('fe').textContent=m;$(f)?.focus()},bad=x=>x&&!/^https:\/\/\S+$/.test(x);
+  if(!t)return no('Give the game a name first.','fn');if(bad(v))return no('The link has to start with https://','fv');
+  if(G.some(g=>g.id!==old&&(g.id===id||slug(g.title)===slug(t))))return no('That game is already on your list.','fn');
+  const c={title:t,date:picked(),plan:$('fp').value,video:v,kind:v?G.find(g=>g.id===old)?.kind||'Trailer':''};
+  if(old){const u=$('fu').value.trim();if(bad(u))return no('The link has to start with https://','fu');change(old,{...c,difficulty:$('fx').value.trim(),length:$('fl2').value.trim(),guideName:$('fg').value.trim()||(u?'Guide':''),guide:u})}
+  else{if(H[id]?.gone){delete H[id];box.set('hunt',H)}queue(id,{...(O[id]?.del||B.some(g=>g.id===id)?{del:1}:{}),add:c})}
+  turn(()=>open(id))}
+function marks(){const s=H[cur]||{},end=s.state==='done'||s.plat||s.full;if($('rm')){$('rm').classList.toggle('big',!!end);$('rm').classList.toggle('tick',!end)}
   $('body').querySelector('.seg')?.style.setProperty('--p',['','playing','done'].indexOf(s.state||''));
   $('body').querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',(s.state||'')===b.dataset.s));
   $('body').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!s[b.dataset.k]));
   $('body').querySelectorAll('button,input,textarea,select').forEach(e=>e.disabled=!ready)}
 
-/* saving: 1 document for each game, 1 write at a time */
-const timers={},busy={};
-function save(id,p){H[id]={state:'',...H[id],...p,title:G.find(g=>g.id===id)?.title||H[id]?.title||p.title||''};draw();
-  if(local){box.set('hunt',H);return}
-  clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];write(id)},350)}
-async function write(id){if(busy[id]){busy[id]=2;return}busy[id]=1;
-  try{await db.doc('hunt/'+id).set(H[id])}catch{$('msg').hidden=false;$('msg').textContent='The last change was not saved. Check your connection and try it again.'}
-  const again=busy[id]===2;delete busy[id];if(again)write(id)}
-/* added.json in the repository is the letter box: this phone writes it, the daily sync reads it */
-let sending=0;const keepAdded=()=>{box.set('added',A);if(SITE){box.set('owed',1);setTimeout(send,0)}};
-const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t)));
-async function put(name,obj,h,m){const r=await fetch(SITE+name+'?t='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok&&r.status!==404)throw r.status;
-  const w=await fetch(SITE+name,{method:'PUT',headers:h,body:JSON.stringify({message:m,content:b64(JSON.stringify(obj,null,1)),sha:r.ok?(await r.json()).sha:undefined})});if(!w.ok)throw w.status}
-async function send(){
-  if(!SITE||!ready)return;const k=box.get('key');
-  for(const id in A)if(B.some(g=>g.id===id)){delete A[id];box.set('owed',1)}box.set('added',A); // it is in the spreadsheet now
-  if(!box.get('owed')&&!box.get('owedp')){tell('');return}if(!k){tell('key');return}if(sending)return;sending=1;
-  const h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};let f='';
-  try{for(const [o,n,x,m] of [['owed','added.json',()=>A,'Games added on the phone'],['owedp','plans.json',()=>P,'Changed on the phone']])if(box.get(o)){f=o;box.set(o,0);await put(n,x(),h,m)}tell('')}
-  catch(e){box.set(f,1);tell(e===401||e===403||e===404?'bad':'net')}
-  sending=0;if((box.get('owed')||box.get('owedp'))&&$('msg').dataset.k==='')send()}
-const settle=()=>{for(const id in P)if(Y.done?.[id]===P[id].at){delete P[id]}box.set('plans',P);if(Array.isArray(Y.plans)&&Y.plans.length>2)PLANS=Y.plans}; // the spreadsheet has it
-function tell(k){const M={key:'Your changes are saved on this phone. Connect it once to send them to your spreadsheet.',bad:'GitHub did not accept your key. Connect again with a new one.',net:'Your changes are waiting for a connection.'},m=$('msg');m.dataset.k=k;m.hidden=!k;m.innerHTML=k?esc(M[k])+(k==='net'?'':' <button id="link" class="tick">Connect</button>'):''}
-function linkForm(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Connect to your spreadsheet';$('dp').textContent='Only once on this phone';
+/* notes and progress stay on this phone */
+function save(id,p){H[id]={state:'',...H[id],...p,title:G.find(g=>g.id===id)?.title||H[id]?.title||''};draw();box.set('hunt',H)}
+/* the way to the online list: read it, put the changes made here on top, write it back; if it changed in between, once more */
+const enc=t=>{let b='';for(const c of new TextEncoder().encode(t))b+=String.fromCharCode(c);return btoa(b)},dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const lines=L=>'[\n'+L.map(g=>JSON.stringify(g)).join(',\n')+'\n]\n';let busy=false,again=false;
+async function sync(){clearTimeout(pushT);
+  if(!SITE||!ready)return;const k=box.get('key');if(!k){tell(Object.keys(O).length?'key':'');return}if(busy){again=true;return}busy=true;again=false;
+  const h={Authorization:'Bearer '+k,Accept:'application/vnd.github+json'};
+  try{for(let i=0;;i++){const S=O,r=await fetch(SITE+'games.json?t='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok)throw r.status;
+      const f=await r.json(),L=JSON.parse(dec(f.content));if(!Array.isArray(L)||!L.length)throw 'list';const N=apply(L,S);
+      if(lines(N)!==lines(L)){const w=await fetch(SITE+'games.json',{method:'PUT',headers:h,body:JSON.stringify({message:'Changed on the phone',content:enc(lines(N)),sha:f.sha})});if((w.status===409||w.status===422)&&i<4){await new Promise(z=>setTimeout(z,400*(i+1)));continue}if(!w.ok)throw w.status}
+      const left={};for(const id in O)if(O[id]!==S[id])left[id]=O[id];const news=JSON.stringify([N,left])!==JSON.stringify([B,O]);B=N;O=left;upd=Date.now();trouble='';box.set('ops',O);keepList();tell('');if(news)draw();break}}
+  catch(e){trouble=e===401||e===403||e===404?'bad':'net';tell(Object.keys(O).length||trouble==='bad'?trouble:'')}
+  busy=false;if(cur&&$('sent'))$('sent').textContent=sentText(cur);if(again)sync()}
+function tell(k){const M={key:'Your changes are saved on this phone. Connect it once to save them online.',bad:'GitHub did not accept your key. Connect again with a new one.',net:'Your changes are waiting for a connection.'},m=$('msg');m.hidden=!k;m.innerHTML=k?esc(M[k])+(k==='net'?'':' <button id="link" class="tick">Connect</button>'):''}
+function linkForm(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Connect your list';$('dp').textContent='Only once on this phone';
   $('body').innerHTML='<label>Your GitHub key<input id="gk" type="password" autocomplete="off" placeholder="github_pat_…"></label><p class="soft" style="font-size:calc(14px*var(--ts))">It is the long code in the file github-token, on your Mac in Desktop › Apps › Games List. Copy it there and paste it here. It stays on this phone and is sent only to GitHub.</p><p id="fe" role="alert"></p><button id="gok" class="big">Connect</button>';if(!$('dlg').open)$('dlg').showModal();$('gk').focus()}
 const HUES={blue:['Blue','#2c5cab','#061a3e'],plum:['Plum','#6b3592','#321545'],wine:['Wine','#93345f','#45152e'],forest:['Forest','#2b785a','#103628'],graphite:['Graphite','#525c6d','#23272f']},OPT={size:['s','','l','xl'],theme:['auto','light',''],tab:['','games','news']};
 function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent='Settings';$('dp').textContent=upd?'List updated '+US.format(upd-new Date(upd).getTimezoneOffset()*6e4).replace(/^\w+, /,'')+', '+new Date(upd).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Games to Play';
@@ -360,27 +356,23 @@ function settings(){cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').
   seg=(o,t,L)=>`<div class="set"><b>${t}</b><div class="seg" data-opt="${o}" role="group" aria-label="${t}" style="--n:${L.length}"><i></i>${L.map((x,i)=>`<button data-v="${OPT[o][i]}"${x[1]?` class="${x[1]}" aria-label="${x[0]}"`:''}>${x[1]?'A':x[0]}</button>`).join('')}</div></div>`;
   $('body').innerHTML=`<h3 class="sh">Look</h3><div class="pane">${seg('size','Text size',[['Small','a1'],['Default','a2'],['Large','a3'],['Extra large','a4']])}${seg('theme','Theme',[['Auto'],['Light'],['Dark']])}<div class="set"><b>Color<span id="hue"></span></b><div class="hues" role="group" aria-label="Color">${Object.entries(HUES).map(([h,v])=>`<button data-hue-pick="${h}" aria-label="${v[0]}" style="--a:${v[1]};--b:${v[2]}"></button>`).join('')}</div></div>${sw('solid','Solid panels','Less see-through, easier to read')}</div>
   <h3 class="sh">Use</h3><div class="pane">${seg('tab','Open the app on',[['Next'],['All Games'],['News']])}${sw('mine','Count down to my games only','Skips games you are waiting on or have not decided about')}${sw('norumor','Hide rumors in News','Shows official and confirmed news only')}</div>
-  <h3 class="sh">Your data</h3><div class="pane">${SITE?go('link','Spreadsheet',k?'Connected. New games, statuses and dates go in at the next sync.':'Not connected yet. Your changes stay on this phone.',k?'Change key':'Connect'):''}${go('bk','Back up','Notes, progress, deleted games and these settings','Save')}${go('rs','Restore','From a backup file','Choose')}${go('rl','App version','Gets the latest app and list','Refresh')}</div><p id="fe" role="status"></p><input id="rf" type="file" accept="application/json,.json" hidden>`;
+  <h3 class="sh">Your data</h3><div class="pane">${SITE?go('link','Your list online',k?'Connected. Your changes are saved online at once.':'Not connected yet. Your changes stay on this phone.',k?'Change key':'Connect'):''}${go('bk','Back up','Notes, progress and these settings','Save')}${go('rs','Restore','From a backup file','Choose')}${go('rl','App version','Gets the latest app and list','Refresh')}</div><p id="fe" role="status"></p><input id="rf" type="file" accept="application/json,.json" hidden>`;
   picks();if(!$('dlg').open)$('dlg').showModal()}
 function picks(){$('body').querySelectorAll('.seg[data-opt]').forEach(n=>{const i=Math.max(0,OPT[n.dataset.opt].indexOf(SET[n.dataset.opt]||''));n.style.setProperty('--p',i);n.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))});
   const h=HUES[SET.hue]?SET.hue:'blue';$('hue').textContent=HUES[h][0];$('body').querySelectorAll('[data-hue-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.huePick===h))}
 function prefer(k,v){SET={...SET,[k]:v};box.set('set',SET);look(SET);draw();if($('hue'))picks()}
-async function backup(){const f=new File([JSON.stringify({app:'games-list',saved:new Date().toISOString(),hunt:H,added:A,set:SET})],'Games to Play backup '+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});
+async function backup(){const f=new File([JSON.stringify({app:'games-list',saved:new Date().toISOString(),hunt:H,set:SET})],'Games to Play backup '+new Date().toLocaleDateString('en-CA')+'.json',{type:'application/json'});
   try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 async function restore(f){try{const d=JSON.parse(await f.text());if(d.app!=='games-list'||!ob(d.hunt))throw 0;
-    H={...H,...d.hunt};A={...(ob(d.added)?d.added:{}),...A};SET=ob(d.set)?d.set:SET;box.set('hunt',H);box.set('set',SET);look(SET);keepAdded();draw();settings();$('fe').textContent='Your backup is back.'}
+    H={...H,...d.hunt};SET=ob(d.set)?d.set:SET;box.set('hunt',H);box.set('set',SET);look(SET);draw();settings();$('fe').textContent='Your backup is back.'}
   catch{$('fe').textContent='That file is not a Games to Play backup.'}}
-async function connect(){
-  try{db=await window.claude?.use?.('db')}catch{}
-  if(!db){local=true;try{H=box.get('hunt')||{};A=box.get('added')||{};mix()}catch{}ready=true;draw();if(SITE)send();return}
-  const t=setTimeout(()=>{if(!ready)$('msg').textContent='Your progress is slow to load. It will appear here once you are online.'},1e4);
-  db.collection('added').onSnapshot(s=>{const N={};s.docs.forEach(d=>N[d.id]=d.data());A=N;mix();draw()},()=>{});
-  db.collection('hunt').onSnapshot(s=>{if(s.metadata?.fromCache&&!ready)return;clearTimeout(t);
-    const N={};s.docs.forEach(d=>N[d.id]=d.data());for(const id in {...timers,...busy})if(H[id])N[id]=H[id];
-    H=N;const first=!ready;ready=true;draw();if($('dlg').open&&(first||!$('body').contains(document.activeElement)))cur&&(H[cur]||G.some(g=>g.id===cur))?open(cur):$('dlg').close()},
-    ()=>{$('msg').hidden=false;$('msg').textContent='Your progress could not be loaded. Close the app and open it again.'});
-}
+function connect(){H=ob(box.get('hunt'))?box.get('hunt'):{};
+  const p=box.get('plans'),a=box.get('added'); // changes that the old version of the app had not sent yet
+  if(ob(a)||ob(p)){for(const id in a||{}){const {at,...g}=a[id];O[id]={...O[id],add:{...g,video:tube(g.video||''),kind:g.video?'Trailer':''}}}
+    for(const id in p||{}){const c={};if(p[id].plan)c.plan=p[id].plan;if(p[id].date)c.date=p[id].date;O[id]={...O[id],set:{...c,...O[id]?.set}}}
+    box.set('ops',O);for(const k of ['plans','added','owed','owedp'])try{localStorage.removeItem(KEY+k)}catch{}}
+  ready=true;$('msg').hidden=true;draw()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.target.closest('.day'))shut();if(!b)return;const d=b.dataset,s=H[cur]||{};
   if(d.tab){if($('nav').dataset.slid)return;if($('nav').classList.contains('min'))return shrink(false);go(d.tab);mark()}
@@ -389,8 +381,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.t
   else if(b.id==='x')$('dlg').close();
   else if(d.s!=null){if(b.parentNode.dataset.slid)return;save(cur,{state:d.s});marks()}
   else if(d.k){const on=!s[d.k],p={[d.k]:on};if(d.k==='full'&&on)p.state='done';else  if(on&&!s.state)p.state='playing';save(cur,p);marks()}
-  else if(b.id==='del'){const id=cur;lastGone=id;$('dlg').close();save(id,{gone:true});$('tt').textContent=H[id].title+' deleted';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,7000)}
-  else if(b.id==='undo'||d.back){const id=d.back||lastGone;$('toast').hidden=true;if(H[id])save(id,{gone:false})}
+  else if(d.back){const {gone,...h}=H[d.back];H[d.back]=h;box.set('hunt',H);draw()}
+  else if(b.id==='ga'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete them for good';return}remove(Object.keys(H).filter(id=>H[id].gone&&B.some(g=>g.id===id)))}
   else if(b.id==='new')form();
   else if(b.id==='link')linkForm();
   else if(b.id==='gear')settings();
@@ -400,17 +392,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.t
   else if(b.id==='bk')backup();
   else if(b.id==='rs')$('rf').click();
   else if(b.id==='rl'){b.textContent='…';Promise.resolve(navigator.serviceWorker?.getRegistration?.()).then(w=>w?.update()).catch(()=>{}).then(()=>fetch('./',{cache:'no-cache'})).catch(()=>{}).then(()=>setTimeout(()=>location.reload(),500))}
-  else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);box.set('owed',1);if(Object.keys(P).length)box.set('owedp',1);$('dlg').close();send()}
-  else if(b.id==='ed')form(cur);
-  else if(b.id==='cd')dateForm(cur);
-  else if(b.id==='dok'){const id=d.edit;change(id,{date:picked()});open(id)}
-  else if(b.id==='dno')open(d.edit);
+  else if(b.id==='gok'){const v=$('gk').value.trim();if(!/^(github_pat_|ghp_)\w+$/.test(v)){$('fe').textContent='A key starts with github_pat_';return}box.set('key',v);$('dlg').close();sync()}
+  else if(b.id==='ed')turn(()=>form(cur));
+  else if(b.id==='cd')turn(()=>dateForm(cur));
+  else if(b.id==='dok'){const id=d.edit;change(id,{date:picked()});turn(()=>open(id))}
+  else if(b.id==='dno')turn(()=>open(d.edit));
   else if(b.id==='fb')$('cal').hidden?cal():shut();
   else if(d.mv)cal(cm[0],cm[1]+ +d.mv);
   else if(d.day){$('fd').value=d.day;$('fr').value='???';shut();dayText();$('fb').focus()}
   else if(b.id==='fc'){e.preventDefault();$('fd').value='';$('fr').value=$('fr').dataset.was||'???';roughly()}
   else if(b.id==='fok')addGame(b);
-  else if(b.id==='rm'){if(b.dataset.sure){const id=cur,mine=id in A,had=id in H;clearTimeout(timers[id]);delete timers[id];delete H[id];const {[id]:_,...rest}=A;A=rest;$('dlg').close();mix();draw();if(local){box.set('hunt',H);keepAdded()}else Promise.all([had&&db.doc('hunt/'+id).delete(),mine&&db.doc('added/'+id).delete()]).catch(()=>{$('msg').hidden=false;$('msg').textContent='The game was not removed. Try again.'})}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
+  else if(b.id==='rm'){if(b.dataset.sure){const id=cur;$('dlg').close();remove([id])}else{b.dataset.sure=1;b.textContent='Tap again';$('rs1').hidden=false;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete for good';$('rs1').hidden=true}},6000)}}
 });
 document.addEventListener('change',e=>{if(e.target.id==='fr')return roughly();if(e.target.id==='cmo'||e.target.id==='cye')return cal(+$('cye').value,+$('cmo').value);if(e.target.id==='pl'&&cur){replan(cur,e.target.value);return}if(e.target.id==='rf'&&e.target.files[0])restore(e.target.files[0])});
 document.addEventListener('input',e=>{const t=e.target;
@@ -458,22 +450,23 @@ addEventListener('pointermove',e=>{if(!on)return;if(Math.abs(e.clientX-on.x)>6)o
 addEventListener('pointerup',e=>{if(!on)return;const m=on.moved;on=null;n.classList.remove('drag');if(m){const t=TABS[Math.round(at(e))];go(t);mark();n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60)}});
 addEventListener('pointercancel',()=>{if(on){on=null;n.classList.remove('drag');n.style.setProperty('--p',TABS.indexOf(tab))}})}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==tab)go(t)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.length){draw();if(SITE)fresh()}});
-addEventListener('claude:export',e=>e.detail.setRows('#list',[...G,...Object.entries(H).filter(([id,h])=>h.gone).map(([id,h])=>({id,title:h.title,date:'',plan:'Deleted from the app'}))].map(g=>({Game:g.title,Date:g.date,Plan:planText(g),Trailer:g.video||'',Store:g.store||'',Guide:g.guide||'',Progress:H[g.id]?.state||'',Notes:H[g.id]?.note||''}))));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(O).length)sync()}else if(G.length){draw();if(SITE)fresh()}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...G].map(g=>({Game:g.title,Date:g.date,Plan:planText(g),Trailer:g.video||'',Store:g.store||'',Guide:g.guide||'',Progress:H[g.id]?.state||'',Notes:H[g.id]?.note||''}))));
 
 /* the list opens from the copy kept on this phone; the newest one is fetched after that and drawn only if it differs */
 const keep=box.get('last'),kept=ob(keep)&&Array.isArray(keep.B)&&keep.B.length>0;let seen='';
-const take=(b,n,y)=>{if(b)B=b;if(n)News=n;if(y){Y=y;settle()}const t=JSON.stringify([B,News,Y]),d=t!==seen;seen=t;return d};
-const load=async c=>{const f=async n=>{try{const r=await fetch(n,{cache:c});if(!r.ok)return null;const j=await r.json();return [j,Date.parse(r.headers.get('last-modified'))||0]}catch{return null}};
-  const [b,n,y]=await Promise.all(['games.json','news.json','synced.json'].map(f)),ok=b&&Array.isArray(b[0]);if(ok)upd=b[1]||upd;
-  const d=take(ok&&b[0],n&&Array.isArray(n[0])&&n[0],ok&&y&&ob(y[0])&&y[0]);if(ok)box.set('last',{B,News,Y,upd});return {ok,d}};
-const fresh=async()=>{const {ok,d}=await load('no-store');if(d)draw();if(ok)send()};
+const keepList=()=>box.set('last',{B,News,upd});
+const take=(b,n)=>{if(b)B=b;if(n)News=n;const t=JSON.stringify([B,News]),d=t!==seen;seen=t;return d};
+const load=async (c,list)=>{const f=async n=>{try{const r=await fetch(n,{cache:c});if(!r.ok)return null;const j=await r.json();return [j,Date.parse(r.headers.get('last-modified'))||0]}catch{return null}};
+  const [b,n]=await Promise.all([list?f('games.json'):null,f('news.json')]),ok=b&&Array.isArray(b[0]);if(ok)upd=b[1]||upd;
+  const d=take(ok&&b[0],n&&Array.isArray(n[0])&&n[0]);keepList();return {ok,d}};
+const fresh=async()=>{const online=SITE&&box.get('key');sync();if((await load('no-store',!online)).d)draw()}; // with a key the list comes straight from the master copy
 if(SITE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const start=async st=>{
   if(st?.q){q=st.q;$('q').value=q}if(st?.flt)flt=st.flt;go(st?.tab||location.hash.slice(1)||SET.tab);mark();
-  if(kept){upd=keep.upd||0;take(keep.B,Array.isArray(keep.News)&&keep.News,ob(keep.Y)&&keep.Y);await connect();fresh();return}
-  if(!(await load('no-cache')).ok&&!B.length){$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
-  connect()};
+  if(kept){upd=keep.upd||0;take(keep.B,Array.isArray(keep.News)&&keep.News);connect();fresh();return}
+  if(!(await load('no-cache',true)).ok&&!B.length){$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Your list did not load';$('hd').textContent='Close the app and open it again.';}
+  connect();sync()};
 window.claude?.hot?.snapshot(()=>({tab,flt,q}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
