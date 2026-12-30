@@ -40,6 +40,7 @@ try{look(JSON.parse(localStorage.getItem('games-list-set'))||{})}catch{look({})}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;min-height:var(--full,100%);overflow:hidden;background:var(--S)}[data-theme=light]{background:color-mix(in srgb,var(--g1) 20%,#fff)}body{height:var(--full,100%);position:relative;isolation:isolate}
 body{margin:0;color:var(--ink);font:calc(16px*var(--ts))/1.45 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;}
+html.tap{min-height:calc(var(--full,100%) + 10px);overflow:hidden auto;scrollbar-width:none;overscroll-behavior:none}html.tap::-webkit-scrollbar{display:none}html.tap body{position:sticky;top:0}html.tap #dock{touch-action:none}html.tap main,html.tap dialog{overscroll-behavior-y:contain}
 body::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(62% 34% at 96% 4%,var(--g1) 0,transparent 100%),radial-gradient(58% 30% at -4% 34%,var(--g2) 0,transparent 100%),radial-gradient(52% 26% at 88% 57%,var(--g3) 0,transparent 100%),radial-gradient(66% 30% at 12% 88%,var(--g4) 0,transparent 100%),radial-gradient(60% 26% at 92% 100%,var(--g5) 0,transparent 100%),linear-gradient(var(--T),var(--D))}
 [data-theme=light] body::before{background:linear-gradient(#ffffffb8,#ffffffb8),radial-gradient(62% 34% at 96% 4%,var(--g1) 0,transparent 100%),radial-gradient(58% 30% at -4% 34%,var(--g2) 0,transparent 100%),radial-gradient(66% 30% at 12% 88%,var(--g4) 0,transparent 100%),radial-gradient(60% 26% at 92% 100%,var(--g1) 0,transparent 100%),color-mix(in srgb,var(--g1) 35%,#fff)}
 #cap{display:none}[data-theme=light] #cap{display:block;position:absolute;z-index:4;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--dark);pointer-events:none}
@@ -106,13 +107,12 @@ section[hidden]{display:none}.in{max-width:760px;margin:0 auto;padding:0 20px}
 <section id="games" hidden><div class="in">
   <div id="bar"><h2 id="gh" class="tt">All Games</h2><input id="q" type="search" placeholder="Search your games" aria-label="Search your games" autocomplete="off"><div id="chips" role="group" aria-label="Filter by plan"></div></div>
   <p id="msg" class="soft" role="status">Loading your progress…</p>
-  <div id="list"></div>
-  <details id="gone" hidden><summary id="gn">Games you deleted before</summary><div id="gl" class="pane"></div></details></div>
+  <div id="list"></div></div>
 </section>
 
 <style>
 .big{width:100%;min-height:52px;border-radius:26px;font-weight:650;padding:10px 16px;color:var(--navy);background:linear-gradient(170deg,#ffe4cc,#fec394 55%);box-shadow:inset 0 1px 0 #fff,0 8px 18px color-mix(in srgb,var(--shade) calc(35%*var(--sk,1)),transparent);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-#gone{margin-top:22px}#gone summary{min-height:44px;font-weight:600;color:var(--soft);cursor:pointer;padding:10px 0}.back{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.back:last-child{border:0}.back button{flex:none;min-height:44px;padding:0 16px}
+
 #toast{position:absolute;z-index:6;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px)*.6);transform:translateX(-50%);width:min(calc(100% - 32px),470px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;border-radius:28px;background:linear-gradient(170deg,#ffffff38,#ffffff14),var(--toast);box-shadow:var(--edge),0 14px 34px color-mix(in srgb,var(--shade) calc(50%*var(--sk,1)),transparent)}#toast[hidden]{display:none}#toast button{flex:none;min-height:44px;padding:0 16px;color:var(--peach);font-weight:700}
 #msg .tick{position:relative;display:inline-block;min-height:0;padding:0 11px;font-size:inherit;line-height:1.5;border-radius:14px;color:var(--ink);vertical-align:baseline}#msg .tick::after{content:"";position:absolute;inset:-11px -8px}
 dialog input:focus-visible,dialog textarea:focus-visible,select:focus-visible{outline:2px solid var(--peach);outline-offset:-1px}
@@ -169,7 +169,7 @@ dialog .top p{margin-top:9px;font-weight:550;color:var(--soft)}dialog .top p::be
 .stat{position:relative;justify-self:start;display:inline-flex;align-items:center;gap:10px;min-height:46px;max-width:100%;padding:0 14px 0 16px;border-radius:23px;background:var(--pane);box-shadow:var(--edge);font-weight:650}.stat::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c)}.stat svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--peach);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.stat select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px}.stat:focus-within{outline:2px solid var(--peach);outline-offset:2px}.stat:has(select:disabled){opacity:.6}
 dialog:has(.stat) .top p::before{display:none}
 .two{display:flex;flex-wrap:wrap;gap:8px}#cd{display:inline-flex;align-items:center;gap:8px;padding:0 16px 0 13px;font-weight:650}#cd svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--peach);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#rs1{font-size:calc(14px*var(--ts));margin-top:-6px;text-align:center}#rs1[hidden]{display:none}#rm{justify-self:stretch}#rm.tick{color:var(--danger)}#rm.big{min-height:46px;height:46px;font-size:inherit;border-radius:24px;color:var(--navy)}#ga{margin:10px 0}
+#rs1{font-size:calc(14px*var(--ts));margin-top:-6px;text-align:center}#rs1[hidden]{display:none}#rm{justify-self:stretch}#rm.tick{color:var(--danger)}
 #sent{font-size:calc(14px*var(--ts));line-height:1.35;color:var(--soft);margin-top:-8px}#sent:empty{display:none}
 .facts{text-align:center;font-weight:700;line-height:1.3}label.nl{font-size:calc(16px*var(--ts));font-weight:700}
 label{font-size:calc(14px*var(--ts));font-weight:600;display:block}
@@ -195,6 +195,7 @@ dialog button:disabled{opacity:.45}.note{background:#fec39433;box-shadow:inset 0
   <button data-tab="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.500 9h6M7.500 12.500h6M7.500 16h3.500"/></svg><span>News</span></button>
 </nav><button id="new" aria-label="Add a game to the list"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>
 
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
 <dialog id="dlg" tabindex="-1" autofocus aria-labelledby="dt"><div class="top" id="dtop"><button id="x" aria-label="Close"></button><h2 id="dt"></h2><p id="dp"></p></div><div id="body"></div></dialog>
 
 <script>
@@ -223,7 +224,7 @@ function when(g){ // sort key and heading of a date as the sheet writes it
   const off=/^cancel/i.test(t);g.day=null;g.head=off?'Canceled':y===9999?'No date yet':g.date;
   g.sort=off?2e9:y===9999?1e9:mi>=0?D(mi+1,1)-.2:/q[1-4]/.test(t)?D(+/q([1-4])/.exec(t)[1]*3-2,1)-.3:/spring/.test(t)?D(3,20)-.3:/summer/.test(t)?D(6,21)-.3:/fall|autumn/.test(t)?D(9,22)-.3:/winter/.test(t)?D(12,21)-.3:/early/.test(t)?D(1,1)-.4:/late/.test(t)?D(9,1)-.4:/\d{4}\D+\d{4}/.test(t)?D(12,31)+.7:D(12,31)+.5;
 }
-const row=g=>`<button class="row" data-id="${esc(g.id)}" style="${col(g)}"><span><strong>${esc(g.title)}</strong><small>${g.day!=null?say(g.day)+'<br>':''}${esc(planText(g))}</small></span><em>${g.day==null||g.warn?'':left(g)>0?left(g)+(left(g)===1?' day':' days'):H[g.id]?.state==='done'?'Finished':H[g.id]?.state==='playing'?'Playing':'Out'}</em></button>`;
+const row=g=>`<button class="row" data-id="${esc(g.id)}" style="${col(g)}"><span><strong>${esc(g.title)}</strong><small>${g.day!=null?say(g.day)+'<br>':''}${esc(planText(g))}</small></span><em>${g.day==null||g.warn?'':left(g)>0?left(g)+(left(g)===1?' day':' days'):H[g.id]?.state==='playing'?'Playing':'Out'}</em></button>`;
 const dateText=g=>g.day!=null?say(g.day):g.head;
 const statuses=v=>{const n=o=>o==='???'?'Undecided':o;return [...new Set([...PLANS,v||'???'])].sort((a,b)=>n(a).localeCompare(n(b),'en'))}; // A to Z, as they read on screen
 const planText=g=>!g.plan||g.plan==='???'?'Undecided':g.plan;
@@ -235,8 +236,8 @@ function drawNext(){
   else{$('hn').textContent='–';$('hu').textContent='';$('ht').textContent='Nothing dated yet';$('hd').textContent='Give a game an exact date with Change date.';delete $('hero').dataset.id}
   $('shelf').innerHTML=soon.filter(g=>left(g)>0).map(row).join('')||'<p class="soft">No exact dates ahead.</p>';
   $('key').innerHTML=Object.entries(PLAN).filter(([k])=>soon.some(g=>g.group===k)).map(([k,v])=>`<span style="--c:var(--${k})">${v}</span>`).join('');
-  const out=G.filter(g=>isOut(g)&&H[g.id]?.state!=='done');
-  $('out').innerHTML=out.map(row).join('')||'<p class="soft">Everything that is out is finished.</p>';
+  const out=G.filter(isOut);
+  $('out').innerHTML=out.map(row).join('')||'<p class="soft">Nothing on your list is out yet.</p>';
 }
 function drawGames(){
   const n=k=>k==='all'?G.length:G.filter(g=>g.group===k).length;
@@ -252,18 +253,25 @@ function drawNews(){
   $('nb').textContent=L.length?'About the games on your list':'';
   $('feed').innerHTML=[...M].map(([d,a])=>`<h3>${say(Date.parse(d)/864e5)}</h3><div class="pane">${a.map(n=>`<a class="it" href="${esc(n.url)}" target="_blank" rel="noopener"><b>${esc(G.find(g=>g.id===n.id)?.title||n.game||'')}</b><strong>${esc(n.title)}</strong><span>${esc(n.text)}</span><small>${n.kind==='Rumor'?'Rumor · ':''}${esc(n.source)}</small></a>`).join('')}</div>`).join('')||'<p class="soft" style="padding-top:20px">No news yet.</p>';
 }
-function drawGone(){ // games hidden with the old version of the app: delete them for good, or bring them back
-  const X=Object.entries(H).filter(([id,h])=>h.gone&&B.some(g=>g.id===id));
-  $('gone').hidden=!ready||!X.length;if(!X.length)return;$('gl').innerHTML=X.map(([id,h])=>`<div class="back"><span>${esc(h.title||B.find(g=>g.id===id).title)}</span><button class="tick" data-back="${esc(id)}" aria-label="Bring back ${esc(h.title)}">Bring back</button></div>`).join('')+'<button id="ga" class="big">Delete them for good</button>'}
 /* the list online is the master copy. O holds what was changed here and is not online yet: {id:{add:game, set:{field:value}, del:1}} */
 const patch=(g,c)=>{const n={...g,...c};if(c.date&&c.date!==g.date){delete n.warn;delete n.info}for(const k in n)if(n[k]===''||n[k]==null)delete n[k];return n};
 const apply=(L,ops)=>{const R=L.filter(g=>!ops[g.id]?.del).map(g=>ops[g.id]?.set?patch(g,ops[g.id].set):g);
   for(const id in ops)if(ops[id].add&&!R.some(g=>g.id===id))R.push(patch({id,...ops[id].add},ops[id].set||{}));return R};
-const mix=()=>{G=apply(B,O).filter(g=>!H[g.id]?.gone).map(g=>({...g,title:String(g.title||'Untitled'),date:String(g.date||'???')}));G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
+const mix=()=>{G=apply(B,O).map(g=>({...g,title:String(g.title||'Untitled'),date:String(g.date||'???')}));G.forEach(g=>{when(g);g.group=plan(g.plan||'')});G.sort((a,b)=>a.sort-b.sort||a.title.localeCompare(b.title))};
 const cv=document.createElement('canvas').getContext('2d');
 function line(){for(const e of document.querySelectorAll('.tt,#ht,#hn,#hd,.head h2,#list h3,#feed h3')){const t=e.textContent.trim()[0],f=getComputedStyle(e);if(!t)continue;cv.font=`${f.fontWeight} ${f.fontSize} ${f.fontFamily}`;const l=-cv.measureText(t).actualBoundingBoxLeft;if(isFinite(l))e.style.marginLeft=((e.closest('#hero')?0:4)+1.5-l).toFixed(2)+'px'}}
-const draw=()=>{mix();$('new').disabled=!ready;drawNext();drawGames();drawNews();drawGone();line()};
-function top0(){const m=$('main');m.style.overflowY='hidden';m.scrollTop=0;void m.offsetHeight;m.style.overflowY='';m.scrollTop=0;scrollTo(0,0)}
+const draw=()=>{mix();$('new').disabled=!ready;drawNext();drawGames();drawNews();line()};
+function top0(){const m=$('main');m.style.overflowY='hidden';m.scrollTop=0;void m.offsetHeight;m.style.overflowY='';m.scrollTop=0;rest()}
+/* iOS answers a tap on the clock by scrolling the page itself to its top. This page has 10 spare pixels, hidden behind the app and
+   normally scrolled past: when they come back without a finger on the screen, it was the clock, and the list goes to its top. */
+const SPARE=10,CLOCK=navigator.standalone===true;let fingers=0,quiet=0,restT=0;
+const rest=()=>{if(CLOCK&&Math.abs(scrollY-SPARE)>.5)scrollTo(0,SPARE)};
+if(CLOCK){document.documentElement.classList.add('tap');const hush=()=>quiet=Date.now()+600,typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
+  for(const t of ['touchstart','touchend','touchcancel'])addEventListener(t,e=>{fingers=e.touches.length;hush()},{passive:true,capture:true});
+  addEventListener('focusout',hush);addEventListener('resize',hush);
+  addEventListener('scroll',()=>{if(scrollY<SPARE-1&&!fingers&&!typing()&&Date.now()>quiet){quiet=Date.now()+900;($('dlg').open?$('dlg'):$('main')).scrollTo({top:0,behavior:'smooth'})}
+    clearTimeout(restT);restT=setTimeout(()=>{if(!fingers&&!typing())rest()},250)},{passive:true});
+  addEventListener('pageshow',()=>setTimeout(rest,500));setTimeout(rest,300)}
 const mark=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}};
 let morphT=0;function shrink(on){const n=$('nav');if(n.classList.contains('min')===on)return;n.classList.add('morph');n.classList.toggle('min',on);clearTimeout(morphT);morphT=setTimeout(()=>n.classList.remove('morph'),450)}
 function go(t){tab=TABS.includes(t)?t:'next';for(const s of TABS)$(s).hidden=s!==tab;
@@ -276,6 +284,10 @@ let pushT=0;const queue=(id,o)=>{O={...O,[id]:o};box.set('ops',O);draw();clearTi
 function change(id,c){const g=G.find(x=>x.id===id);if(!g)return false;const n={};for(const k in c)if((c[k]||'')!==(g[k]||(k==='plan'?'???':'')))n[k]=c[k];
   if(!Object.keys(n).length)return false;queue(id,{...O[id],set:{...O[id]?.set,...n}});return true}
 function remove(ids){for(const id of ids){delete H[id];O={...O,[id]:{del:1}}}box.set('hunt',H);queue(ids[0],O[ids[0]])}
+/* Platinum or 100%: the game leaves the list for good; for a few seconds Undo can take back a slip of the finger */
+let slip=null,toastT=0;function finish(id){const g=apply(B,O).find(x=>x.id===id);if(!g)return;slip={id,g,o:O[id],h:H[id]};$('dlg').close();remove([id]);
+  $('tt').textContent=g.title+' is gone';$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true;slip=null},6000)}
+function unfinish(){if(!slip)return;const {id,g,o,h}=slip,{id:_,...rest}=g;slip=null;$('toast').hidden=true;if(h)H[id]=h;box.set('hunt',H);queue(id,{add:rest,...(o?.set?{set:o.set}:{})})}
 function replan(id,v){if(!change(id,{plan:v}))return;
   const n=G.find(x=>x.id===id);$('body').querySelector('.stat').style.cssText=col(n);$('sp').textContent=planText(n);$('sent').textContent=sentText(id)}
 /* one window turns into the next: it grows or shrinks to its new size while the new content fades in */
@@ -290,7 +302,7 @@ function open(id){
   const facts=g?[g.difficulty&&'Difficulty '+g.difficulty,g.length].filter(Boolean).join(' · '):'';
   const st=g?`<div class="two"><div class="stat" style="${col(g)}"><span id="sp">${esc(planText(g))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14.500l4 4 4-4"/></svg><select id="pl" aria-label="Status">${statuses(g.plan).map(o=>`<option value="${esc(o)}"${o===(g.plan||'???')?' selected':''}>${o==='???'?'Undecided':esc(o)}</option>`).join('')}</select></div><button id="cd" class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4"/></svg>${g.date==='???'?'Add a date':'Change date'}</button></div><p id="sent" role="status">${sentText(id)}</p>`:'';
   $('body').innerHTML=st+(g?.warn||g?.info?`<p class="note">${esc(g.warn||g.info)}</p>`:'')+(links.length?`<div class="links">${links.map(chip).join('')}</div>`:'')+(facts?`<p class="facts">${esc(facts)}</p>`:'')+
-  `<div class="seg" role="group" aria-label="Progress"><i></i>${[['','Not started'],['playing','Playing'],['done','Finished']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
+  `<div class="seg" role="group" aria-label="Progress" style="--n:2"><i></i>${[['','Not started'],['playing','Playing']].map(a=>`<button data-s="${a[0]}">${a[1]}</button>`).join('')}</div>
   <div class="f"><button class="tick" data-k="plat">Platinum</button><button class="tick" data-k="full">100%</button></div>
   <label class="nl">Notes<textarea id="note" maxlength="2000" placeholder="Missables, glitched trophies, what to do next"></textarea></label><div class="f"><button id="ed" class="tick">Edit details</button><button id="rm" class="tick">Delete for good</button></div><p id="rs1" class="soft" hidden>It goes from the app and from your spreadsheet, with its notes. This can't be undone.</p>`;
   $('note').value=s.note||'';marks();
@@ -300,13 +312,15 @@ const opt=(L,v,und='Not known yet')=>[...new Set([...L,v].filter(Boolean))].map(
 const dates=(date,more=[])=>{const m=/^(\w+) (\d+), (\d{4})$/.exec(date||''),iso=m?`${m[3]}-${String(MON.indexOf(m[1])+1).padStart(2,'0')}-${m[2].padStart(2,'0')}`:'';
   return `<div class="day"><span id="fl">Exact Date</span><b><button id="fb" type="button" aria-expanded="false" aria-labelledby="fl fs"><span id="fs"></span></button><button id="fc" type="button" aria-label="Clear the date" hidden></button></b><input id="fd" type="hidden" value="${iso}"><div id="cal" role="group" aria-label="Calendar" hidden></div></div><label>Or roughly<select id="fr">${opt([...ROUGH(new Date().getFullYear()+(new Date().getMonth()>10)),...more],m?'???':date||'???')}</select></label>`};
 const picked=()=>{const d=$('fr').value==='???'?$('fd').value:'',[y,m,n]=d.split('-').map(Number);return d?`${MON[m-1]} ${n}, ${y}`:$('fr').value};
+const LEVELS=[...Array(10)].map((_,i)=>i+1+'/10'),HOURS=[2,5,10,15,20,...[...Array(18)].map((_,i)=>30+i*10)].map(h=>h+' hours');
+const pick=(L,v='')=>['',...(v&&!L.includes(v)?[v]:[]),...L].map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(o)||'Not set'}</option>`).join(''); // a value of his own, like 7-10 hours, stays on offer
 function dateForm(id){const g=G.find(x=>x.id===id);if(!g)return;cur=null;$('dtop').style.cssText=col(g);$('dt').textContent='Release Date';$('dp').textContent=g.title;
   $('body').innerHTML=`${dates(g.date,['Canceled'])}<p class="soft" style="font-size:calc(14px*var(--ts))">Now: ${esc(dateText(g))}</p><button id="dok" class="big" data-edit="${esc(id)}">Save date</button><button id="dno" class="tick" data-edit="${esc(id)}">Back</button>`;roughly()}
 function form(id){ // a new game for the list, or an edit of one
   const a=G.find(g=>g.id===id)||{};
   cur=null;$('dtop').style.cssText='--c:var(--peach)';$('dt').textContent=id?'Edit details':'New Game';$('dp').textContent=id?a.title:'Goes straight into your list';
-  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label>${dates(a.date,id?['Canceled']:[])}<label>Status<select id="fp">${opt(statuses(a.plan),a.plan||'???','Undecided')}</select></label><label>Gameplay or Trailer<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>${id?`<div class="f two2"><label>Difficulty<input id="fx" maxlength="40" placeholder="3/10" autocomplete="off"></label><label>Length<input id="fl2" maxlength="40" placeholder="10 hours" autocomplete="off"></label></div><label>Guide Name<input id="fg" maxlength="80" placeholder="PowerPyx" autocomplete="off"></label><label>Guide Link<input id="fu" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>`:''}<p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
-  roughly();$('fn').value=a.title||'';$('fv').value=a.video||'';if(id){$('fx').value=a.difficulty||'';$('fl2').value=a.length||'';$('fg').value=a.guideName||'';$('fu').value=a.guide||''}$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
+  $('body').innerHTML=`<label>Name<input id="fn" maxlength="100" autocomplete="off"></label>${dates(a.date,id?['Canceled']:[])}<label>Status<select id="fp">${opt(statuses(a.plan),a.plan||'???','Undecided')}</select></label><label>Gameplay or Trailer<input id="fv" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>${id?`<div class="f two2"><label>Difficulty<select id="fx">${pick(LEVELS,a.difficulty)}</select></label><label>Length<select id="fl2">${pick(HOURS,a.length)}</select></label></div><label>Guide Name<input id="fg" maxlength="80" placeholder="PowerPyx" autocomplete="off"></label><label>Guide Link<input id="fu" type="url" inputmode="url" placeholder="https://" autocomplete="off"></label>`:''}<p id="fe" role="alert"></p><button id="fok" class="big">${id?'Save changes':'Add to my list'}</button>`;
+  roughly();$('fn').value=a.title||'';$('fv').value=a.video||'';if(id){$('fg').value=a.guideName||'';$('fu').value=a.guide||''}$('fok').dataset.edit=id||'';if(!$('dlg').open)$('dlg').showModal();if(!id&&matchMedia('(hover:hover)').matches)$('fn').focus()}
 /* one or the other: a rough date empties the exact one, an exact date resets the rough one */
 const dayText=()=>{const v=$('fd').value;$('fs').textContent=v?say(Date.parse(v+'T00:00:00Z')/864e5):'Choose a date';$('fb').classList.toggle('none',!v);$('fc').hidden=!v};
 const roughly=()=>{if($('fr').value!=='???')$('fd').value='';$('fr').dataset.was=$('fr').value;shut();dayText()};
@@ -325,11 +339,11 @@ function addGame(b){
   if(G.some(g=>g.id!==old&&(g.id===id||slug(g.title)===slug(t))))return no('That game is already on your list.','fn');
   const c={title:t,date:picked(),plan:$('fp').value,video:v,kind:v?G.find(g=>g.id===old)?.kind||'Trailer':''};
   if(old){const u=$('fu').value.trim();if(bad(u))return no('The link has to start with https://','fu');change(old,{...c,difficulty:$('fx').value.trim(),length:$('fl2').value.trim(),guideName:$('fg').value.trim()||(u?'Guide':''),guide:u})}
-  else{if(H[id]?.gone){delete H[id];box.set('hunt',H)}queue(id,{...(O[id]?.del||B.some(g=>g.id===id)?{del:1}:{}),add:c})}
+  else{queue(id,{...(O[id]?.del||B.some(g=>g.id===id)?{del:1}:{}),add:c})}
   turn(()=>open(id))}
-function marks(){const s=H[cur]||{},end=s.state==='done'||s.plat||s.full;if($('rm')){$('rm').classList.toggle('big',!!end);$('rm').classList.toggle('tick',!end)}
-  $('body').querySelector('.seg')?.style.setProperty('--p',['','playing','done'].indexOf(s.state||''));
-  $('body').querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',(s.state||'')===b.dataset.s));
+function marks(){const s=H[cur]||{};
+  $('body').querySelector('.seg')?.style.setProperty('--p',s.state==='playing'?1:0);
+  $('body').querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',(s.state==='playing'?'playing':'')===b.dataset.s));
   $('body').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!s[b.dataset.k]));
   $('body').querySelectorAll('button,input,textarea,select').forEach(e=>e.disabled=!ready)}
 
@@ -372,6 +386,7 @@ function connect(){H=ob(box.get('hunt'))?box.get('hunt'):{};
   if(ob(a)||ob(p)){for(const id in a||{}){const {at,...g}=a[id];O[id]={...O[id],add:{...g,video:tube(g.video||''),kind:g.video?'Trailer':''}}}
     for(const id in p||{}){const c={};if(p[id].plan)c.plan=p[id].plan;if(p[id].date)c.date=p[id].date;O[id]={...O[id],set:{...c,...O[id]?.set}}}
     box.set('ops',O);for(const k of ['plans','added','owed','owedp'])try{localStorage.removeItem(KEY+k)}catch{}}
+  for(const id in H)if(H[id].gone){O[id]={del:1};delete H[id];box.set('hunt',H);box.set('ops',O)} // hidden with an older version: gone for good now
   ready=true;$('msg').hidden=true;draw()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.target.closest('.day'))shut();if(!b)return;const d=b.dataset,s=H[cur]||{};
@@ -380,9 +395,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!e.t
   else if(d.f){flt=d.f;drawGames();$('chips').querySelector(`[data-f=${flt}]`).focus()}
   else if(b.id==='x')$('dlg').close();
   else if(d.s!=null){if(b.parentNode.dataset.slid)return;save(cur,{state:d.s});marks()}
-  else if(d.k){const on=!s[d.k],p={[d.k]:on};if(d.k==='full'&&on)p.state='done';else  if(on&&!s.state)p.state='playing';save(cur,p);marks()}
-  else if(d.back){const {gone,...h}=H[d.back];H[d.back]=h;box.set('hunt',H);draw()}
-  else if(b.id==='ga'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete them for good';return}remove(Object.keys(H).filter(id=>H[id].gone&&B.some(g=>g.id===id)))}
+  else if(d.k)finish(cur);
+  else if(b.id==='undo')unfinish();
   else if(b.id==='new')form();
   else if(b.id==='link')linkForm();
   else if(b.id==='gear')settings();
@@ -441,7 +455,7 @@ m.addEventListener('touchend',()=>end(true));m.addEventListener('touchcancel',()
 {let on=null;const at=(n,x)=>{const b=n.getBoundingClientRect(),c=n.querySelectorAll('button').length;return Math.max(0,Math.min(c-1,(x-b.left-4)/((b.width-8)/c)-.5))};
 $('body').addEventListener('pointerdown',e=>{const n=e.target.closest('.seg');if(n&&(ready||n.dataset.opt))on={n,x:e.clientX,moved:false}});
 addEventListener('pointermove',e=>{if(!on)return;if(!on.moved&&Math.abs(e.clientX-on.x)>6){on.moved=true;on.n.classList.add('drag')}if(on.moved)on.n.style.setProperty('--p',at(on.n,e.clientX))});
-const end=ok=>e=>{if(!on)return;const {n,moved}=on;on=null;n.classList.remove('drag');if(!moved)return;const o=n.dataset.opt,i=Math.round(at(n,e.clientX));if(o){n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60);ok?prefer(o,OPT[o][i]):picks();return}if(ok&&cur){save(cur,{state:['','playing','done'][i]});n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60)}marks()};
+const end=ok=>e=>{if(!on)return;const {n,moved}=on;on=null;n.classList.remove('drag');if(!moved)return;const o=n.dataset.opt,i=Math.round(at(n,e.clientX));if(o){n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60);ok?prefer(o,OPT[o][i]):picks();return}if(ok&&cur){save(cur,{state:['','playing'][i]});n.dataset.slid=1;setTimeout(()=>delete n.dataset.slid,60)}marks()};
 addEventListener('pointerup',end(true));addEventListener('pointercancel',end(false))}
 /* the bubble: tap a tab, or hold and slide it like a drop */
 {const n=$('nav');let on=null;const at=e=>{const b=n.getBoundingClientRect();return Math.max(0,Math.min(2,(e.clientX-b.left-5)/((b.width-10)/3)-.5))};
